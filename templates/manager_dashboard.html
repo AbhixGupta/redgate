@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Dashboard - Session Tracker{% endblock %}
+
+{% block content %}
+<h1>Manager Dashboard</h1>
+
+<div class="manager-stats-grid">
+    <div class="stat-card">
+        <h3>🚨 Escalated Cases</h3>
+        <p class="stat-number">{{ escalated_count['count'] or 0 }}</p>
+        <p class="stat-label">Require Attention</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>⏰ Active Sessions</h3>
+        <p class="stat-number">{{ active_sessions|length }}</p>
+        <p class="stat-label">In Progress Now</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>👥 Total Teams</h3>
+        <p class="stat-number">{{ teams|length }}</p>
+        <p class="stat-label">Active Teams</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>📊 Sessions Tracked</h3>
+        <p class="stat-number">{{ all_sessions|length }}</p>
+        <p class="stat-label">In Current View</p>
+    </div>
+</div>
+
+{% if active_sessions %}
+<div class="manager-section">
+    <h2>⏰ Currently Active Sessions</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Team</th>
+                <th>Case Number</th>
+                <th>Account</th>
+                <th>Started</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sess in active_sessions %}
+            <tr class="active-row">
+                <td>{{ sess['user_name'] }}</td>
+                <td>{{ sess['user_team'] or '-' }}</td>
+                <td>{{ sess['case_number'] }}</td>
+                <td>{{ sess['account_name'] }}</td>
+                <td>{{ sess['start_time'] }}</td>
+                <td>{{ sess['notes'] or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="manager-section">
+    <h2>🔍 Filter Sessions</h2>
+    <form method="GET" action="{{ url_for('manager_dashboard') }}" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-item">
+                <label for="team">Team:</label>
+                <select id="team" name="team">
+                    <option value="">All Teams</option>
+                    {% for team in teams %}
+                    <option value="{{ team['team'] }}" {% if filter_team == team['team'] %}selected{% endif %}>{{ team['team'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="user">User:</label>
+                <select id="user" name="user">
+                    <option value="">All Users</option>
+                    {% for user in users %}
+                    <option value="{{ user['id'] }}" {% if filter_user == user['id']|string %}selected{% endif %}>{{ user['name'] }} ({{ user['email'] }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="priority">Priority:</label>
+                <select id="priority" name="priority">
+                    <option value="">All Priorities</option>
+                    <option value="escalated" {% if filter_priority == 'escalated' %}selected{% endif %}>🚨 Escalated Only</option>
+                    <option value="normal" {% if filter_priority == 'normal' %}selected{% endif %}>Normal Only</option>
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" value="{{ filter_date }}">
+            </div>
+
+            <div class="filter-item">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{{ url_for('manager_dashboard') }}" class="btn btn-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="manager-section">
+    <h2>📋 All Sessions</h2>
+    {% if all_sessions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Priority</th>
+                <th>User</th>
+                <th>Team</th>
+                <th>Case Number</th>
+                <th>Account</th>
+                <th>Start Time</th>
+                <th>Duration (min)</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sess in all_sessions %}
+            <tr class="{% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
+                <td>
+                    {% if sess['priority'] == 'escalated' %}
+                    <span class="priority-badge priority-escalated">🚨 ESCALATED</span>
+                    {% else %}
+                    <span class="priority-badge priority-normal">Normal</span>
+                    {% endif %}
+                </td>
+                <td>{{ sess['user_name'] }}</td>
+                <td>{{ sess['user_team'] or '-' }}</td>
+                <td>{{ sess['case_number'] }}</td>
+                <td>{{ sess['account_name'] }}</td>
+                <td>{{ sess['start_time'] }}</td>
+                <td>{{ sess['duration'] or 'N/A' }}</td>
+                <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
+                <td>{{ sess['notes'] or '-' }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('edit_session', session_id=sess['id']) }}" class="btn-small btn-edit" title="Edit Notes">✏️</a>
+                        <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
+                            <button type="submit" class="btn-small btn-flag" title="Flag/Unflag">
+                                {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No sessions found matching the filters.</p>
+    {% endif %}
+</div>
+
+<div class="analytics-grid">
+    <div class="manager-section">
+        <h2>📊 Team Performance (Last 7 Days)</h2>
+        {% if team_stats %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Sessions</th>
+                    <th>Total Time (min)</th>
+                    <th>Avg Time (min)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in team_stats %}
+                <tr>
+                    <td>{{ team['team'] }}</td>
+                    <td>{{ team['session_count'] }}</td>
+                    <td>{{ team['total_duration'] or 0 }}</td>
+                    <td>{{ "%.1f"|format(team['avg_duration'] or 0) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No team data available.</p>
+        {% endif %}
+    </div>
+
+    <div class="manager-section">
+        <h2>🏆 Top Performers (Last 7 Days)</h2>
+        {% if user_stats %}
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Team</th>
+                    <th>Sessions</th>
+                    <th>Total Time (min)</th>
+                    <th>Avg Time (min)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in user_stats %}
+                <tr>
+                    <td>{{ user['name'] }}</td>
+                    <td>{{ user['team'] or '-' }}</td>
+                    <td>{{ user['session_count'] }}</td>
+                    <td>{{ user['total_duration'] or 0 }}</td>
+                    <td>{{ "%.1f"|format(user['avg_duration'] or 0) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No user data available.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -15,7 +15,10 @@
                 <a href="{{ url_for('dashboard') }}">Dashboard</a>
                 <a href="{{ url_for('sessions') }}">All Sessions</a>
                 <a href="{{ url_for('analytics') }}">Analytics</a>
-                <span>Welcome, {{ session.user_name }}</span>
+                {% if session.user_role == 'manager' %}
+                <a href="{{ url_for('manager_dashboard') }}" class="manager-link">Manager Dashboard</a>
+                {% endif %}
+                <span>Welcome, {{ session.user_name }}{% if session.user_role == 'manager' %} (Manager){% endif %}</span>
                 <a href="{{ url_for('logout') }}">Logout</a>
             </div>
         </div>

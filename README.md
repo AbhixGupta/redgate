@@ -4,6 +4,7 @@ A web-based application to track remote work sessions, including case numbers, a
 
 ## Features
 
+### Core Features
 - **User Authentication**: Individual login for each user with secure password hashing
 - **Session Tracking**: Start/stop sessions with case number and account name
 - **Real-time Timer**: Live timer for active sessions
@@ -14,6 +15,15 @@ A web-based application to track remote work sessions, including case numbers, a
   - Top accounts by time spent
   - Daily breakdown for last 7 days
   - Performance insights
+
+### Manager Features 🆕
+- **Manager Dashboard**: Centralized view of all team members' sessions
+- **Priority Flags**: Mark sessions as "Escalated" for special attention (🚩)
+- **Edit Session Notes**: Add or update notes on any session with timestamps (✏️)
+- **Advanced Filtering**: Filter by team, user, priority, and date
+- **Team Analytics**: Team performance metrics and top performers
+- **Active Session Monitoring**: Real-time view of who's working on what
+- **Role-Based Access**: Manager and user roles with appropriate permissions
 
 ## Installation
 

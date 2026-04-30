@@ -23,6 +23,7 @@ def init_db():
             name TEXT NOT NULL,
             password TEXT NOT NULL,
             team TEXT,
+            role TEXT DEFAULT 'user',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
@@ -37,6 +38,8 @@ def init_db():
             duration INTEGER,
             notes TEXT,
             status TEXT DEFAULT 'active',
+            priority TEXT DEFAULT 'normal',
+            updated_at TIMESTAMP,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
@@ -49,6 +52,17 @@ def login_required(f):
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
             return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+def manager_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            return redirect(url_for('login'))
+        if session.get('user_role') != 'manager':
+            flash('Access denied. Manager role required.', 'error')
+            return redirect(url_for('dashboard'))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -65,11 +79,12 @@ def register():
         email = request.form['email']
         password = request.form['password']
         team = request.form.get('team', '')
+        role = request.form.get('role', 'user')
 
         conn = get_db()
         try:
-            conn.execute('INSERT INTO users (name, email, password, team) VALUES (?, ?, ?, ?)',
-                        (name, email, generate_password_hash(password), team))
+            conn.execute('INSERT INTO users (name, email, password, team, role) VALUES (?, ?, ?, ?, ?)',
+                        (name, email, generate_password_hash(password), team, role))
             conn.commit()
             flash('Registration successful! Please login.', 'success')
             return redirect(url_for('login'))
@@ -94,6 +109,8 @@ def login():
             session['user_id'] = user['id']
             session['user_name'] = user['name']
             session['user_email'] = user['email']
+            session['user_role'] = user.get('role', 'user')
+            session['user_team'] = user.get('team', '')
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid credentials!', 'error')
@@ -234,6 +251,160 @@ def analytics():
                          avg_duration=avg_duration,
                          top_accounts=top_accounts,
                          daily_stats=daily_stats)
+
+@app.route('/manager/dashboard')
+@manager_required
+def manager_dashboard():
+    conn = get_db()
+    filter_team = request.args.get('team', '')
+    filter_user = request.args.get('user', '')
+    filter_priority = request.args.get('priority', '')
+    filter_date = request.args.get('date', '')
+
+    # Get all teams
+    teams = conn.execute('SELECT DISTINCT team FROM users WHERE team IS NOT NULL AND team != ""').fetchall()
+
+    # Get all users (optionally filtered by team)
+    if filter_team:
+        users = conn.execute('SELECT id, name, email, team FROM users WHERE team = ? ORDER BY name', (filter_team,)).fetchall()
+    else:
+        users = conn.execute('SELECT id, name, email, team FROM users ORDER BY name').fetchall()
+
+    # Build query for sessions
+    query = '''
+        SELECT s.*, u.name as user_name, u.email as user_email, u.team as user_team
+        FROM sessions s
+        JOIN users u ON s.user_id = u.id
+        WHERE 1=1
+    '''
+    params = []
+
+    if filter_team:
+        query += ' AND u.team = ?'
+        params.append(filter_team)
+
+    if filter_user:
+        query += ' AND s.user_id = ?'
+        params.append(filter_user)
+
+    if filter_priority:
+        query += ' AND s.priority = ?'
+        params.append(filter_priority)
+
+    if filter_date:
+        query += ' AND DATE(s.start_time) = ?'
+        params.append(filter_date)
+
+    query += ' ORDER BY s.priority DESC, s.start_time DESC LIMIT 100'
+
+    all_sessions = conn.execute(query, params).fetchall()
+
+    # Get escalated sessions count
+    escalated_count = conn.execute('SELECT COUNT(*) as count FROM sessions WHERE priority = "escalated"').fetchone()
+
+    # Get active sessions
+    active_sessions = conn.execute('''
+        SELECT s.*, u.name as user_name, u.team as user_team
+        FROM sessions s
+        JOIN users u ON s.user_id = u.id
+        WHERE s.status = "active"
+        ORDER BY s.start_time DESC
+    ''').fetchall()
+
+    # Team statistics
+    today = datetime.now().date()
+    week_ago = today - timedelta(days=7)
+
+    team_stats = conn.execute('''
+        SELECT u.team, COUNT(s.id) as session_count, SUM(s.duration) as total_duration, AVG(s.duration) as avg_duration
+        FROM sessions s
+        JOIN users u ON s.user_id = u.id
+        WHERE s.status = "completed" AND DATE(s.start_time) >= ? AND u.team IS NOT NULL AND u.team != ""
+        GROUP BY u.team
+        ORDER BY total_duration DESC
+    ''', (week_ago,)).fetchall()
+
+    # User statistics
+    user_stats = conn.execute('''
+        SELECT u.name, u.email, u.team, COUNT(s.id) as session_count, SUM(s.duration) as total_duration, AVG(s.duration) as avg_duration
+        FROM sessions s
+        JOIN users u ON s.user_id = u.id
+        WHERE s.status = "completed" AND DATE(s.start_time) >= ?
+        GROUP BY u.id
+        ORDER BY total_duration DESC
+        LIMIT 10
+    ''', (week_ago,)).fetchall()
+
+    conn.close()
+
+    return render_template('manager_dashboard.html',
+                         teams=teams,
+                         users=users,
+                         all_sessions=all_sessions,
+                         active_sessions=active_sessions,
+                         escalated_count=escalated_count,
+                         team_stats=team_stats,
+                         user_stats=user_stats,
+                         filter_team=filter_team,
+                         filter_user=filter_user,
+                         filter_priority=filter_priority,
+                         filter_date=filter_date)
+
+@app.route('/session/edit/<int:session_id>', methods=['GET', 'POST'])
+@login_required
+def edit_session(session_id):
+    conn = get_db()
+
+    if request.method == 'POST':
+        notes = request.form.get('notes', '')
+
+        # Check if user owns this session or is a manager
+        sess = conn.execute('SELECT user_id FROM sessions WHERE id = ?', (session_id,)).fetchone()
+
+        if sess and (sess['user_id'] == session['user_id'] or session.get('user_role') == 'manager'):
+            conn.execute('UPDATE sessions SET notes = ?, updated_at = ? WHERE id = ?',
+                        (notes, datetime.now(), session_id))
+            conn.commit()
+            flash('Session notes updated!', 'success')
+        else:
+            flash('Access denied!', 'error')
+
+        conn.close()
+        return redirect(request.referrer or url_for('sessions'))
+
+    # GET request - show edit form
+    sess = conn.execute('SELECT * FROM sessions WHERE id = ?', (session_id,)).fetchone()
+    conn.close()
+
+    if sess and (sess['user_id'] == session['user_id'] or session.get('user_role') == 'manager'):
+        return render_template('edit_session.html', session_data=sess)
+    else:
+        flash('Access denied!', 'error')
+        return redirect(url_for('sessions'))
+
+@app.route('/session/toggle_priority/<int:session_id>', methods=['POST'])
+@login_required
+def toggle_priority(session_id):
+    conn = get_db()
+
+    # Check if user owns this session or is a manager
+    sess = conn.execute('SELECT user_id, priority FROM sessions WHERE id = ?', (session_id,)).fetchone()
+
+    if sess and (sess['user_id'] == session['user_id'] or session.get('user_role') == 'manager'):
+        new_priority = 'escalated' if sess['priority'] == 'normal' else 'normal'
+        conn.execute('UPDATE sessions SET priority = ?, updated_at = ? WHERE id = ?',
+                    (new_priority, datetime.now(), session_id))
+        conn.commit()
+
+        if new_priority == 'escalated':
+            flash('Session flagged as escalated!', 'success')
+        else:
+            flash('Session priority reset to normal.', 'success')
+    else:
+        flash('Access denied!', 'error')
+
+    conn.close()
+    return redirect(request.referrer or url_for('sessions'))
 
 if __name__ == '__main__':
     init_db()

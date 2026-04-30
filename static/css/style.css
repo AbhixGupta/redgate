@@ -312,6 +312,177 @@ table tr:hover {
     color: #555;
 }
 
+/* Manager Dashboard Styles */
+.manager-link {
+    background-color: #e67e22 !important;
+    font-weight: bold;
+}
+
+.manager-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+    border-top: 4px solid #3498db;
+}
+
+.manager-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.manager-section h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.filter-form {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.filter-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: end;
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 150px;
+}
+
+.filter-item label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.filter-item select,
+.filter-item input[type="date"] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* Priority Badges */
+.priority-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.priority-escalated {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.priority-normal {
+    background-color: #95a5a6;
+    color: white;
+}
+
+/* Escalated Row Highlight */
+.escalated-row {
+    background-color: #ffe6e6 !important;
+    border-left: 4px solid #e74c3c;
+}
+
+.escalated-row:hover {
+    background-color: #ffd4d4 !important;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.btn-small {
+    padding: 0.25rem 0.5rem;
+    font-size: 1rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-small:hover {
+    transform: scale(1.2);
+}
+
+.btn-edit {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.btn-edit:hover {
+    background-color: #e3f2fd;
+}
+
+.btn-flag {
+    color: #e67e22;
+}
+
+.btn-flag:hover {
+    background-color: #fff3e0;
+}
+
+/* Edit Session Page */
+.edit-session-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.session-details {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.session-details h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.session-details p {
+    margin-bottom: 0.5rem;
+}
+
+.button-group {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Select Dropdown Styling */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
 @media (max-width: 768px) {
     .nav-container {
         flex-direction: column;

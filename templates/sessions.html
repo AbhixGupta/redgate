@@ -18,6 +18,7 @@
 <table>
     <thead>
         <tr>
+            <th>Priority</th>
             <th>Case Number</th>
             <th>Account Name</th>
             <th>Start Time</th>
@@ -25,11 +26,19 @@
             <th>Duration (min)</th>
             <th>Status</th>
             <th>Notes</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         {% for sess in sessions %}
-        <tr class="{% if sess['status'] == 'active' %}active-row{% endif %}">
+        <tr class="{% if sess['status'] == 'active' %}active-row{% endif %} {% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
+            <td>
+                {% if sess['priority'] == 'escalated' %}
+                <span class="priority-badge priority-escalated">🚨 ESCALATED</span>
+                {% else %}
+                <span class="priority-badge priority-normal">Normal</span>
+                {% endif %}
+            </td>
             <td>{{ sess['case_number'] }}</td>
             <td>{{ sess['account_name'] }}</td>
             <td>{{ sess['start_time'] }}</td>
@@ -37,6 +46,16 @@
             <td>{{ sess['duration'] or 'N/A' }}</td>
             <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
             <td>{{ sess['notes'] or '-' }}</td>
+            <td>
+                <div class="action-buttons">
+                    <a href="{{ url_for('edit_session', session_id=sess['id']) }}" class="btn-small btn-edit" title="Edit Notes">✏️</a>
+                    <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
+                        <button type="submit" class="btn-small btn-flag" title="Flag as Special Case">
+                            {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
