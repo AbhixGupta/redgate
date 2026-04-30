@@ -3,18 +3,28 @@ function updateTimer() {
     const timerElement = document.getElementById('timer');
     if (!timerElement) return;
 
-    const startTime = new Date(timerElement.dataset.start);
+    const startTimeStr = timerElement.dataset.start;
+    const startTime = new Date(startTimeStr);
 
-    setInterval(() => {
+    // Initial update
+    updateDuration();
+
+    // Update every second
+    setInterval(updateDuration, 1000);
+
+    function updateDuration() {
         const now = new Date();
-        const diff = now - startTime;
+        const diffMs = now - startTime;
+        const totalMinutes = Math.floor(diffMs / 1000 / 60);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
 
-        const hours = Math.floor(diff / 1000 / 60 / 60);
-        const minutes = Math.floor((diff / 1000 / 60) % 60);
-        const seconds = Math.floor((diff / 1000) % 60);
-
-        timerElement.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    }, 1000);
+        if (hours > 0) {
+            timerElement.textContent = `${hours} hr ${minutes} min`;
+        } else {
+            timerElement.textContent = `${minutes} min`;
+        }
+    }
 }
 
 // Auto-dismiss alerts

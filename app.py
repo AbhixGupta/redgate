@@ -29,14 +29,14 @@ def get_ist_time():
     return datetime.now(IST)
 
 def format_ist_time(dt):
-    """Format datetime to IST string"""
+    """Format datetime to IST string with 12-hour clock"""
     if dt is None:
         return None
     if isinstance(dt, str):
         dt = datetime.fromisoformat(dt.replace('Z', '+00:00'))
     if dt.tzinfo is None:
         dt = pytz.utc.localize(dt)
-    return dt.astimezone(IST).strftime('%Y-%m-%d %H:%M:%S')
+    return dt.astimezone(IST).strftime('%d-%b-%Y %I:%M %p')  # 12-hour format with AM/PM
 
 # Severity levels with emojis
 SEVERITY_LEVELS = {
@@ -305,17 +305,33 @@ def dashboard():
 
     conn = get_db()
     active_session = conn.execute(
-        'SELECT * FROM sessions WHERE user_id = ? AND status = "active" ORDER BY start_time DESC LIMIT 1',
-        (session['user_id'],)
+        'SELECT * FROM sessions WHERE user_id = ? AND status = ? ORDER BY start_time DESC LIMIT 1',
+        (session['user_id'], 'active')
     ).fetchone()
 
+    # Format active session times
+    if active_session:
+        active_session = dict(active_session)
+        active_session['start_time'] = format_ist_time(active_session['start_time'])
+        if active_session['end_time']:
+            active_session['end_time'] = format_ist_time(active_session['end_time'])
+
     recent_sessions = conn.execute(
-        'SELECT * FROM sessions WHERE user_id = ? AND status = "completed" ORDER BY start_time DESC LIMIT 5',
-        (session['user_id'],)
+        'SELECT * FROM sessions WHERE user_id = ? AND status = ? ORDER BY start_time DESC LIMIT 5',
+        (session['user_id'], 'completed')
     ).fetchall()
 
+    # Format recent sessions times
+    formatted_recent = []
+    for sess in recent_sessions:
+        sess_dict = dict(sess)
+        sess_dict['start_time'] = format_ist_time(sess_dict['start_time'])
+        if sess_dict['end_time']:
+            sess_dict['end_time'] = format_ist_time(sess_dict['end_time'])
+        formatted_recent.append(sess_dict)
+
     conn.close()
-    return render_template('dashboard.html', active_session=active_session, recent_sessions=recent_sessions)
+    return render_template('dashboard.html', active_session=active_session, recent_sessions=formatted_recent)
 
 @app.route('/start_session', methods=['POST'])
 @login_required
