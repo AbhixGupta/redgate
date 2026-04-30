@@ -92,7 +92,9 @@ def register():
         email = request.form['email']
         password = request.form['password']
         team = request.form.get('team', '')
-        role = request.form.get('role', 'user')
+        # Security: All new registrations default to 'user' role
+        # Only admin can promote users to 'manager' role
+        role = 'user'
 
         conn = get_db()
         try:

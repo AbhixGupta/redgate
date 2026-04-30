@@ -21,6 +21,9 @@ COPY . .
 # Create directory for database (if using SQLite)
 RUN mkdir -p /app/data
 
+# Make admin scripts executable
+RUN chmod +x admin_promote_manager.py make_manager.py || true
+
 # Set environment variables
 ENV FLASK_APP=app.py
 ENV PYTHONUNBUFFERED=1

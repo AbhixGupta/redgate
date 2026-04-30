@@ -22,13 +22,6 @@
             <label for="team">Team (optional):</label>
             <input type="text" id="team" name="team">
         </div>
-        <div class="form-group">
-            <label for="role">Role:</label>
-            <select id="role" name="role">
-                <option value="user">User</option>
-                <option value="manager">Manager</option>
-            </select>
-        </div>
         <button type="submit" class="btn btn-primary">Register</button>
     </form>
     <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>

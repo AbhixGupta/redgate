@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
 """
-Helper script to upgrade a user to manager role
+Admin script to promote users to manager role
+
+SECURITY: Only run this script if you are an administrator!
+This script should be run from the server/pod, not accessible to regular users.
+
 Usage: python make_manager.py <email>
+       python make_manager.py --list
 """
 
 import sqlite3
 import sys
+import getpass
 
 DATABASE = 'sessions.db'
+
+# SECURITY: Admin password (change this!)
+# In production, use environment variable or external secret management
+ADMIN_PASSWORD = "CHANGE_THIS_PASSWORD_IMMEDIATELY"  # TODO: Change this!
 
 def make_manager(email):
     conn = sqlite3.connect(DATABASE)
