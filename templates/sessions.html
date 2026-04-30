@@ -41,11 +41,15 @@
         <tr class="{% if sess['status'] == 'active' %}active-row{% endif %} {% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
             <td>{{ sess['severity'] or 'Sev 3' }}</td>
             <td>
-                {% if sess['priority'] == 'escalated' %}
-                <span class="priority-badge priority-escalated">🚨</span>
-                {% else %}
-                <span class="priority-badge priority-normal">-</span>
-                {% endif %}
+                <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
+                    <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Click to toggle priority">
+                        {% if sess['priority'] == 'escalated' %}
+                        🚨 Escalated
+                        {% else %}
+                        ✓ Normal
+                        {% endif %}
+                    </button>
+                </form>
             </td>
             <td>{{ sess['case_number'] }}</td>
             <td>{{ sess['account_name'] }}</td>
@@ -58,11 +62,6 @@
                 <div class="action-buttons">
                     <button class="btn-small btn-edit" onclick="editCallSummary({{ sess['id'] }}, '{{ sess['call_summary'] or '' }}')" title="Edit Call Summary">✏️</button>
                     <button class="btn-small btn-severity" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Change Severity">🔥</button>
-                    <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
-                        <button type="submit" class="btn-small btn-flag" title="Flag as Special Case">
-                            {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
-                        </button>
-                    </form>
                 </div>
             </td>
         </tr>

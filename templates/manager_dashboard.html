@@ -167,11 +167,15 @@ document.addEventListener('DOMContentLoaded', function() {
             <tr class="{% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
                 <td>{{ sess['severity'] or 'Sev 3' }}</td>
                 <td>
-                    {% if sess['priority'] == 'escalated' %}
-                    <span class="priority-badge priority-escalated">🚨</span>
-                    {% else %}
-                    <span class="priority-badge priority-normal">-</span>
-                    {% endif %}
+                    <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
+                        <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Click to toggle priority">
+                            {% if sess['priority'] == 'escalated' %}
+                            🚨 Escalated
+                            {% else %}
+                            ✓ Normal
+                            {% endif %}
+                        </button>
+                    </form>
                 </td>
                 <td>{{ sess['user_name'] }}</td>
                 <td>{{ sess['user_team'] or '-' }}</td>
@@ -186,11 +190,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td>
                     <div class="action-buttons">
                         <button class="btn-small btn-edit" onclick="addManagerComment({{ sess['id'] }}, '{{ sess['manager_comment'] or '' }}')" title="Add Manager Comment">💬</button>
-                        <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
-                            <button type="submit" class="btn-small btn-flag" title="Flag/Unflag">
-                                {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
-                            </button>
-                        </form>
                     </div>
                 </td>
             </tr>
