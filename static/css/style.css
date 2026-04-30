@@ -1323,3 +1323,68 @@ select {
     color: white;
     box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
 }
+
+/* Severity Action Buttons with Color Coding */
+.btn-severity-action {
+    padding: 0.5rem;
+    font-size: 1.2rem;
+    border: 2px solid;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.btn-severity-action:hover {
+    transform: scale(1.15);
+}
+
+.btn-severity-action.severity-FTS {
+    border-color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
+}
+
+.btn-severity-action.severity-FTS:hover {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+.btn-severity-action.severity-Sev-1 {
+    border-color: #e74c3c;
+    background: rgba(231, 76, 60, 0.1);
+}
+
+.btn-severity-action.severity-Sev-1:hover {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+}
+
+.btn-severity-action.severity-Sev-2 {
+    border-color: #f39c12;
+    background: rgba(243, 156, 18, 0.1);
+}
+
+.btn-severity-action.severity-Sev-2:hover {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.4);
+}
+
+.btn-severity-action.severity-Sev-3 {
+    border-color: #f1c40f;
+    background: rgba(241, 196, 15, 0.1);
+}
+
+.btn-severity-action.severity-Sev-3:hover {
+    background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+    box-shadow: 0 4px 12px rgba(241, 196, 15, 0.4);
+}
+
+.btn-severity-action.severity-Sev-4 {
+    border-color: #27ae60;
+    background: rgba(39, 174, 96, 0.1);
+}
+
+.btn-severity-action.severity-Sev-4:hover {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+}
