@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Session Tracker{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+{% if active_session %}
+<div class="active-session">
+    <h2>Active Session</h2>
+    <div class="session-info">
+        <p><strong>Case Number:</strong> {{ active_session['case_number'] }}</p>
+        <p><strong>Account Name:</strong> {{ active_session['account_name'] }}</p>
+        <p><strong>Started:</strong> {{ active_session['start_time'] }}</p>
+        <p><strong>Duration:</strong> <span id="timer" data-start="{{ active_session['start_time'] }}">Calculating...</span></p>
+        {% if active_session['notes'] %}
+        <p><strong>Notes:</strong> {{ active_session['notes'] }}</p>
+        {% endif %}
+    </div>
+    <form method="POST" action="{{ url_for('end_session') }}">
+        <input type="hidden" name="session_id" value="{{ active_session['id'] }}">
+        <button type="submit" class="btn btn-danger">End Session</button>
+    </form>
+</div>
+{% else %}
+<div class="start-session">
+    <h2>Start New Session</h2>
+    <form method="POST" action="{{ url_for('start_session') }}">
+        <div class="form-group">
+            <label for="case_number">Case Number:</label>
+            <input type="text" id="case_number" name="case_number" required>
+        </div>
+        <div class="form-group">
+            <label for="account_name">Account Name:</label>
+            <input type="text" id="account_name" name="account_name" required>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes (optional):</label>
+            <textarea id="notes" name="notes" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-success">Start Session</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="recent-sessions">
+    <h2>Recent Completed Sessions</h2>
+    {% if recent_sessions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Case Number</th>
+                <th>Account Name</th>
+                <th>Start Time</th>
+                <th>Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sess in recent_sessions %}
+            <tr>
+                <td>{{ sess['case_number'] }}</td>
+                <td>{{ sess['account_name'] }}</td>
+                <td>{{ sess['start_time'] }}</td>
+                <td>{{ sess['duration'] or 'N/A' }} min</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No completed sessions yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}All Sessions - Session Tracker{% endblock %}
+
+{% block content %}
+<h1>All Sessions</h1>
+
+<div class="filter-section">
+    <form method="GET" action="{{ url_for('sessions') }}">
+        <label for="date">Filter by Date:</label>
+        <input type="date" id="date" name="date" value="{{ filter_date }}">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Clear</a>
+    </form>
+</div>
+
+{% if sessions %}
+<table>
+    <thead>
+        <tr>
+            <th>Case Number</th>
+            <th>Account Name</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Duration (min)</th>
+            <th>Status</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sess in sessions %}
+        <tr class="{% if sess['status'] == 'active' %}active-row{% endif %}">
+            <td>{{ sess['case_number'] }}</td>
+            <td>{{ sess['account_name'] }}</td>
+            <td>{{ sess['start_time'] }}</td>
+            <td>{{ sess['end_time'] or 'Ongoing' }}</td>
+            <td>{{ sess['duration'] or 'N/A' }}</td>
+            <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
+            <td>{{ sess['notes'] or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No sessions found.</p>
+{% endif %}
+{% endblock %}

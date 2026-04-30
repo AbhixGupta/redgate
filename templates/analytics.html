@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Session Tracker{% endblock %}
+
+{% block content %}
+<h1>Performance Analytics</h1>
+
+<div class="analytics-grid">
+    <div class="analytics-card">
+        <h3>Today</h3>
+        <p class="stat-number">{{ today_sessions['count'] or 0 }}</p>
+        <p class="stat-label">Sessions</p>
+        <p class="stat-detail">Total Time: {{ today_sessions['total_duration'] or 0 }} min</p>
+    </div>
+
+    <div class="analytics-card">
+        <h3>This Week</h3>
+        <p class="stat-number">{{ week_sessions['count'] or 0 }}</p>
+        <p class="stat-label">Sessions</p>
+        <p class="stat-detail">Total Time: {{ week_sessions['total_duration'] or 0 }} min</p>
+    </div>
+
+    <div class="analytics-card">
+        <h3>This Month</h3>
+        <p class="stat-number">{{ month_sessions['count'] or 0 }}</p>
+        <p class="stat-label">Sessions</p>
+        <p class="stat-detail">Total Time: {{ month_sessions['total_duration'] or 0 }} min</p>
+    </div>
+
+    <div class="analytics-card">
+        <h3>Average Session</h3>
+        <p class="stat-number">{{ "%.1f"|format(avg_duration['avg_duration'] or 0) }}</p>
+        <p class="stat-label">Minutes</p>
+    </div>
+</div>
+
+<div class="analytics-section">
+    <h2>Top Accounts by Time Spent</h2>
+    {% if top_accounts %}
+    <table>
+        <thead>
+            <tr>
+                <th>Account Name</th>
+                <th>Sessions</th>
+                <th>Total Time (min)</th>
+                <th>Avg Time (min)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in top_accounts %}
+            <tr>
+                <td>{{ account['account_name'] }}</td>
+                <td>{{ account['count'] }}</td>
+                <td>{{ account['total_duration'] or 0 }}</td>
+                <td>{{ "%.1f"|format((account['total_duration'] or 0) / account['count']) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No data available yet.</p>
+    {% endif %}
+</div>
+
+<div class="analytics-section">
+    <h2>Daily Breakdown (Last 7 Days)</h2>
+    {% if daily_stats %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sessions</th>
+                <th>Total Time (min)</th>
+                <th>Avg Time (min)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for day in daily_stats %}
+            <tr>
+                <td>{{ day['date'] }}</td>
+                <td>{{ day['count'] }}</td>
+                <td>{{ day['total_duration'] or 0 }}</td>
+                <td>{{ "%.1f"|format((day['total_duration'] or 0) / day['count']) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No data available yet.</p>
+    {% endif %}
+</div>
+
+<div class="insights-section">
+    <h2>Insights</h2>
+    <ul>
+        {% if avg_duration['avg_duration'] %}
+        <li>Your average session duration is {{ "%.1f"|format(avg_duration['avg_duration']) }} minutes</li>
+        {% endif %}
+        {% if today_sessions['count'] %}
+        <li>You've completed {{ today_sessions['count'] }} session(s) today</li>
+        {% endif %}
+        {% if week_sessions['count'] %}
+        <li>Weekly average: {{ "%.1f"|format(week_sessions['count'] / 7.0) }} sessions per day</li>
+        {% endif %}
+        {% if top_accounts and top_accounts|length > 0 %}
+        <li>Most worked account: {{ top_accounts[0]['account_name'] }} ({{ top_accounts[0]['total_duration'] or 0 }} min total)</li>
+        {% endif %}
+    </ul>
+</div>
+{% endblock %}
