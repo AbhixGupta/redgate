@@ -103,7 +103,7 @@
                 <td>{{ sess['duration'] or 'N/A' }} min</td>
                 <td>
                     <div class="action-buttons">
-                        <button class="btn-small btn-edit" onclick="editCallSummary({{ sess['id'] }}, '{{ sess['call_summary'] or '' }}')" title="Edit Call Summary">✏️</button>
+                        <button class="btn-small btn-edit" onclick='editCallSummary({{ sess["id"] }}, {{ (sess["call_summary"] or "")|tojson }})' title="Edit Call Summary">✏️</button>
                         <button class="btn-small btn-severity" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Change Severity">🔥</button>
                     </div>
                 </td>

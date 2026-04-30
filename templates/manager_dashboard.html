@@ -246,7 +246,7 @@
                         {% endif %}
                     </td>
                     <td class="actions-cell">
-                        <button class="btn-icon-action" onclick="addManagerComment({{ sess['id'] }}, '{{ sess['manager_comment'] or '' }}')" title="Edit Manager Comment">💬</button>
+                        <button class="btn-icon-action" onclick='addManagerComment({{ sess["id"] }}, {{ (sess["manager_comment"] or "")|tojson }})' title="Edit Manager Comment">💬</button>
                     </td>
                 </tr>
                 {% endfor %}
