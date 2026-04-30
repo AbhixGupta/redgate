@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: session-tracker
-        image: image-registry.openshift-image-registry.svc:5000/YOUR_PROJECT/session-tracker:latest
+        image: image-registry.openshift-image-registry.svc:5000/session-tracker-prod/session-tracker:latest
         ports:
         - containerPort: 5000
           protocol: TCP
