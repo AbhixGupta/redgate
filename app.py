@@ -41,10 +41,21 @@ class DatabaseConnection:
     def execute(self, query, params=None):
         """Execute query with automatic parameter conversion"""
         if self._db_type == 'postgresql':
+            # Convert ? to %s for PostgreSQL parameter style
             query = query.replace('?', '%s')
+
             # Replace SQLite-specific functions
-            query = query.replace('CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER)',
-                                'CAST(EXTRACT(EPOCH FROM (? - start_time)) / 60 AS INTEGER)')
+            query = query.replace('CAST((julianday(%s) - julianday(start_time)) * 24 * 60 AS INTEGER)',
+                                'CAST(EXTRACT(EPOCH FROM (%s - start_time)) / 60 AS INTEGER)')
+
+            # PostgreSQL uses single quotes for string literals, not double quotes
+            # Replace double-quoted string literals with single quotes
+            # This handles common cases like status = "active"
+            import re
+            query = re.sub(r'= "(\w+)"', r"= '\1'", query)
+            query = re.sub(r'!= "(\w+)"', r"!= '\1'", query)
+            query = re.sub(r'DEFAULT "(\w+)"', r"DEFAULT '\1'", query)
+
             cursor = self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
             if params:
                 cursor.execute(query, params)
