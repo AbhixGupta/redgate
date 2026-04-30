@@ -84,7 +84,11 @@
         <tbody>
             {% for sess in recent_sessions %}
             <tr class="{% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
-                <td><span class="severity-badge severity-{{ (sess['severity'] or 'Sev 3')|replace(' ', '-') }}">{{ sess['severity'] or 'Sev 3' }}</span></td>
+                <td>
+                    <button class="severity-badge severity-{{ (sess['severity'] or 'Sev 3')|replace(' ', '-') }} severity-clickable" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Click to change severity">
+                        {{ sess['severity'] or 'Sev 3' }}
+                    </button>
+                </td>
                 <td>
                     <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
                         <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Click to toggle priority">
@@ -104,9 +108,6 @@
                 <td>
                     <div class="action-buttons">
                         <button class="btn-small btn-edit" onclick='editCallSummary({{ sess["id"] }}, {{ (sess["call_summary"] or "")|tojson }})' title="Edit Call Summary">✏️</button>
-                        <button class="btn-severity-action severity-{{ (sess['severity'] or 'Sev 3')|replace(' ', '-') }}" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Change Severity: {{ sess['severity'] or 'Sev 3' }}">
-                            {% if sess['severity'] == 'FTS' %}🔥{% elif sess['severity'] == 'Sev 1' %}🔴{% elif sess['severity'] == 'Sev 2' %}🟠{% elif sess['severity'] == 'Sev 3' %}🟡{% else %}🟢{% endif %}
-                        </button>
                     </div>
                 </td>
             </tr>

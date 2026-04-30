@@ -1292,6 +1292,18 @@ select {
     white-space: nowrap;
     text-transform: uppercase;
     letter-spacing: 0.3px;
+    border: none;
+}
+
+.severity-badge.severity-clickable {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.severity-badge.severity-clickable:hover {
+    transform: translateY(-2px) scale(1.05);
+    filter: brightness(1.1);
 }
 
 .severity-badge.severity-FTS {
