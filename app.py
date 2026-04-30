@@ -69,6 +69,9 @@ def manager_required(f):
 @app.route('/')
 def index():
     if 'user_id' in session:
+        # Redirect managers to manager dashboard, users to personal dashboard
+        if session.get('user_role') == 'manager':
+            return redirect(url_for('manager_dashboard'))
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
 
@@ -111,6 +114,10 @@ def login():
             session['user_email'] = user['email']
             session['user_role'] = user['role'] if user['role'] else 'user'
             session['user_team'] = user['team'] if user['team'] else ''
+
+            # Redirect based on role
+            if session['user_role'] == 'manager':
+                return redirect(url_for('manager_dashboard'))
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid credentials!', 'error')
@@ -125,6 +132,10 @@ def logout():
 @app.route('/dashboard')
 @login_required
 def dashboard():
+    # Redirect managers to manager dashboard
+    if session.get('user_role') == 'manager':
+        return redirect(url_for('manager_dashboard'))
+
     conn = get_db()
     active_session = conn.execute(
         'SELECT * FROM sessions WHERE user_id = ? AND status = "active" ORDER BY start_time DESC LIMIT 1',
@@ -142,6 +153,11 @@ def dashboard():
 @app.route('/start_session', methods=['POST'])
 @login_required
 def start_session():
+    # Managers shouldn't create personal sessions
+    if session.get('user_role') == 'manager':
+        flash('Managers cannot create personal sessions. Use a regular user account for casework.', 'error')
+        return redirect(url_for('manager_dashboard'))
+
     case_number = request.form['case_number']
     account_name = request.form['account_name']
     notes = request.form.get('notes', '')
@@ -163,6 +179,11 @@ def start_session():
 @app.route('/end_session', methods=['POST'])
 @login_required
 def end_session():
+    # Managers shouldn't have personal sessions to end
+    if session.get('user_role') == 'manager':
+        flash('Managers cannot create personal sessions. Use a regular user account for casework.', 'error')
+        return redirect(url_for('manager_dashboard'))
+
     session_id = request.form.get('session_id')
 
     conn = get_db()
@@ -181,6 +202,10 @@ def end_session():
 @app.route('/sessions')
 @login_required
 def sessions():
+    # Redirect managers to manager dashboard
+    if session.get('user_role') == 'manager':
+        return redirect(url_for('manager_dashboard'))
+
     filter_date = request.args.get('date', '')
 
     conn = get_db()
@@ -201,6 +226,10 @@ def sessions():
 @app.route('/analytics')
 @login_required
 def analytics():
+    # Redirect managers to manager dashboard
+    if session.get('user_role') == 'manager':
+        return redirect(url_for('manager_dashboard'))
+
     conn = get_db()
 
     # Today's stats

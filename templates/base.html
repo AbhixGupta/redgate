@@ -12,11 +12,14 @@
         <div class="nav-container">
             <h2>Session Tracker</h2>
             <div class="nav-links">
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('sessions') }}">All Sessions</a>
-                <a href="{{ url_for('analytics') }}">Analytics</a>
                 {% if session.user_role == 'manager' %}
-                <a href="{{ url_for('manager_dashboard') }}" class="manager-link">Manager Dashboard</a>
+                    <!-- Manager view - only team dashboard -->
+                    <a href="{{ url_for('manager_dashboard') }}" class="manager-link">Team Dashboard</a>
+                {% else %}
+                    <!-- User view - personal dashboards -->
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('sessions') }}">All Sessions</a>
+                    <a href="{{ url_for('analytics') }}">Analytics</a>
                 {% endif %}
                 <span>Welcome, {{ session.user_name }}{% if session.user_role == 'manager' %} (Manager){% endif %}</span>
                 <a href="{{ url_for('logout') }}">Logout</a>
