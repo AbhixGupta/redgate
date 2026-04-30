@@ -93,9 +93,8 @@ def init_db():
     conn = get_db()
 
     if DATABASE_TYPE == 'postgresql':
-        cursor = conn.cursor()
         # PostgreSQL syntax
-        cursor.execute('''
+        conn.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
                 email TEXT UNIQUE NOT NULL,
@@ -106,7 +105,7 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         ''')
-        cursor.execute('''
+        conn.execute('''
             CREATE TABLE IF NOT EXISTS sessions (
                 id SERIAL PRIMARY KEY,
                 user_id INTEGER NOT NULL,
@@ -123,8 +122,6 @@ def init_db():
                 FOREIGN KEY (user_id) REFERENCES users (id)
             )
         ''')
-        conn.commit()
-        cursor.close()
     else:
         # SQLite syntax
         conn.execute('''
@@ -155,8 +152,8 @@ def init_db():
                 FOREIGN KEY (user_id) REFERENCES users (id)
             )
         ''')
-        conn.commit()
 
+    conn.commit()
     conn.close()
 
 def login_required(f):
