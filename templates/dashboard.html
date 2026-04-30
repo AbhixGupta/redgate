@@ -57,6 +57,7 @@
 <div class="recent-sessions">
     <h2>Recent Completed Sessions</h2>
     {% if recent_sessions %}
+    <div class="table-wrapper">
     <table>
         <thead>
             <tr>
@@ -101,6 +102,7 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
     {% else %}
     <p>No completed sessions yet.</p>
     {% endif %}

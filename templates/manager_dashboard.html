@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
 {% if active_sessions %}
 <div class="manager-section">
     <h2>⏰ Currently Active Sessions</h2>
+    <div class="table-wrapper">
     <table>
         <thead>
             <tr>
@@ -89,6 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {% endfor %}
         </tbody>
     </table>
+    </div>
 </div>
 {% endif %}
 
@@ -141,6 +143,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="manager-section">
     <h2>📋 All Sessions</h2>
     {% if all_sessions %}
+    <div class="table-wrapper">
     <table>
         <thead>
             <tr>
@@ -194,6 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {% endfor %}
         </tbody>
     </table>
+    </div>
     {% else %}
     <p>No sessions found matching the filters.</p>
     {% endif %}
@@ -203,6 +207,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="manager-section">
         <h2>📊 Team Performance (Last 7 Days)</h2>
         {% if team_stats %}
+        <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
@@ -223,6 +228,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 {% endfor %}
             </tbody>
         </table>
+        </div>
         {% else %}
         <p>No team data available.</p>
         {% endif %}
@@ -231,6 +237,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="manager-section">
         <h2>🏆 Top Performers (Last 7 Days)</h2>
         {% if user_stats %}
+        <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
@@ -253,6 +260,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 {% endfor %}
             </tbody>
         </table>
+        </div>
         {% else %}
         <p>No user data available.</p>
         {% endif %}
