@@ -15,14 +15,17 @@ function updateTimer() {
     function updateDuration() {
         const now = new Date();
         const diffMs = now - startTime;
-        const totalMinutes = Math.floor(diffMs / 1000 / 60);
-        const hours = Math.floor(totalMinutes / 60);
-        const minutes = totalMinutes % 60;
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
 
         if (hours > 0) {
-            timerElement.textContent = `${hours} hr ${minutes} min`;
+            timerElement.textContent = `${hours} hr ${minutes} min ${seconds} sec`;
+        } else if (minutes > 0) {
+            timerElement.textContent = `${minutes} min ${seconds} sec`;
         } else {
-            timerElement.textContent = `${minutes} min`;
+            timerElement.textContent = `${seconds} sec`;
         }
     }
 }

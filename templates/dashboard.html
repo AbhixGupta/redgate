@@ -89,6 +89,7 @@
                 <td>
                     <div class="action-buttons">
                         <button class="btn-small btn-edit" onclick="editCallSummary({{ sess['id'] }}, '{{ sess['call_summary'] or '' }}')" title="Edit Call Summary">✏️</button>
+                        <button class="btn-small btn-severity" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Change Severity">🔥</button>
                         <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
                             <button type="submit" class="btn-small btn-flag" title="Flag as Special Case">
                                 {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
@@ -108,13 +109,36 @@
 <!-- Modal for editing call summary -->
 <div id="editModal" class="modal" style="display:none;">
     <div class="modal-content">
-        <span class="close" onclick="closeModal()">&times;</span>
+        <span class="close" onclick="closeEditModal()">&times;</span>
         <h3>Edit Call Summary</h3>
         <form method="POST" id="editForm">
-            <textarea name="call_summary" id="editCallSummary" rows="5" style="width:100%;"></textarea>
+            <textarea name="call_summary" id="editCallSummary" rows="5" style="width:100%;" placeholder="Update call summary..."></textarea>
             <br><br>
             <button type="submit" class="btn btn-primary">Save</button>
-            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal for editing severity -->
+<div id="severityModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeSeverityModal()">&times;</span>
+        <h3>Change Severity</h3>
+        <form method="POST" id="severityForm">
+            <div class="form-group">
+                <label for="severity">Case Severity:</label>
+                <select id="severitySelect" name="severity" required style="width:100%; padding:8px;">
+                    <option value="FTS">🔥 FTS (First Time Setup)</option>
+                    <option value="Sev 1">🔴 Sev 1 (Critical)</option>
+                    <option value="Sev 2">🟠 Sev 2 (High)</option>
+                    <option value="Sev 3">🟡 Sev 3 (Medium)</option>
+                    <option value="Sev 4">🟢 Sev 4 (Low)</option>
+                </select>
+            </div>
+            <br>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="closeSeverityModal()">Cancel</button>
         </form>
     </div>
 </div>
@@ -126,8 +150,18 @@ function editCallSummary(sessionId, currentSummary) {
     document.getElementById('editModal').style.display = 'block';
 }
 
-function closeModal() {
+function closeEditModal() {
     document.getElementById('editModal').style.display = 'none';
+}
+
+function editSeverity(sessionId, currentSeverity) {
+    document.getElementById('severitySelect').value = currentSeverity;
+    document.getElementById('severityForm').action = '/session/edit_severity/' + sessionId;
+    document.getElementById('severityModal').style.display = 'block';
+}
+
+function closeSeverityModal() {
+    document.getElementById('severityModal').style.display = 'none';
 }
 </script>
 
@@ -158,6 +192,17 @@ function closeModal() {
 }
 .close:hover {
     color: black;
+}
+.btn-severity {
+    background-color: #ff9800;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+.btn-severity:hover {
+    background-color: #e68900;
 }
 </style>
 

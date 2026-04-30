@@ -587,6 +587,34 @@ def edit_call_summary(session_id):
     conn.close()
     return redirect(request.referrer or url_for('sessions'))
 
+@app.route('/session/edit_severity/<int:session_id>', methods=['POST'])
+@login_required
+def edit_severity(session_id):
+    """Users can edit severity of their own sessions"""
+    conn = get_db()
+    severity = request.form.get('severity', 'Sev 3')
+
+    # Validate severity
+    valid_severities = ['FTS', 'Sev 1', 'Sev 2', 'Sev 3', 'Sev 4']
+    if severity not in valid_severities:
+        flash('Invalid severity level!', 'error')
+        conn.close()
+        return redirect(request.referrer or url_for('sessions'))
+
+    # Check if user owns this session
+    sess = conn.execute('SELECT user_id FROM sessions WHERE id = ?', (session_id,)).fetchone()
+
+    if sess and sess['user_id'] == session['user_id']:
+        conn.execute('UPDATE sessions SET severity = ?, updated_at = ? WHERE id = ?',
+                    (severity, get_ist_time(), session_id))
+        conn.commit()
+        flash('Severity updated!', 'success')
+    else:
+        flash('You can only edit your own sessions!', 'error')
+
+    conn.close()
+    return redirect(request.referrer or url_for('sessions'))
+
 @app.route('/session/add_manager_comment/<int:session_id>', methods=['POST'])
 @manager_required
 def add_manager_comment(session_id):
