@@ -2,12 +2,18 @@
 
 ## Running the Application Locally
 
-### Step 1: Install Dependencies
+### Step 1: Create Virtual Environment (Recommended)
+```bash
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+### Step 2: Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 2: Run the Application
+### Step 3: Run the Application
 ```bash
 python app.py
 ```
