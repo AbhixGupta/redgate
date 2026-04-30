@@ -3,7 +3,12 @@
 {% block title %}Analytics - Session Tracker{% endblock %}
 
 {% block content %}
-<h1>Performance Analytics</h1>
+<div class="page-header">
+    <h1>Performance Analytics</h1>
+    <div class="export-buttons">
+        <a href="{{ url_for('export_analytics_pdf') }}" class="btn btn-success">📄 Export PDF Report</a>
+    </div>
+</div>
 
 <div class="analytics-grid">
     <div class="analytics-card">

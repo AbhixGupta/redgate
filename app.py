@@ -1,9 +1,19 @@
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, send_file, make_response
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 import sqlite3
 import os
 from functools import wraps
+import csv
+import io
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
+from reportlab.lib.units import inch
+import pandas as pd
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
@@ -434,6 +444,416 @@ def toggle_priority(session_id):
 
     conn.close()
     return redirect(request.referrer or url_for('sessions'))
+
+@app.route('/export/sessions/csv')
+@login_required
+def export_sessions_csv():
+    """Export user's sessions to CSV"""
+    conn = get_db()
+
+    if session.get('user_role') == 'manager':
+        # Managers export team data with filters
+        filter_team = request.args.get('team', '')
+        filter_user = request.args.get('user', '')
+        filter_priority = request.args.get('priority', '')
+        filter_date = request.args.get('date', '')
+
+        query = '''
+            SELECT s.case_number, s.account_name, s.start_time, s.end_time, s.duration,
+                   s.status, s.priority, s.notes, u.name as user_name, u.email as user_email, u.team as user_team
+            FROM sessions s
+            JOIN users u ON s.user_id = u.id
+            WHERE 1=1
+        '''
+        params = []
+
+        if filter_team:
+            query += ' AND u.team = ?'
+            params.append(filter_team)
+        if filter_user:
+            query += ' AND s.user_id = ?'
+            params.append(filter_user)
+        if filter_priority:
+            query += ' AND s.priority = ?'
+            params.append(filter_priority)
+        if filter_date:
+            query += ' AND DATE(s.start_time) = ?'
+            params.append(filter_date)
+
+        query += ' ORDER BY s.start_time DESC'
+        sessions_data = conn.execute(query, params).fetchall()
+    else:
+        # Regular users export their own data
+        sessions_data = conn.execute(
+            'SELECT case_number, account_name, start_time, end_time, duration, status, priority, notes FROM sessions WHERE user_id = ? ORDER BY start_time DESC',
+            (session['user_id'],)
+        ).fetchall()
+
+    conn.close()
+
+    # Create CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # Headers
+    if session.get('user_role') == 'manager':
+        writer.writerow(['User', 'Email', 'Team', 'Case Number', 'Account', 'Start Time', 'End Time', 'Duration (min)', 'Status', 'Priority', 'Notes'])
+    else:
+        writer.writerow(['Case Number', 'Account', 'Start Time', 'End Time', 'Duration (min)', 'Status', 'Priority', 'Notes'])
+
+    # Data
+    for sess in sessions_data:
+        writer.writerow(sess)
+
+    # Create response
+    output.seek(0)
+    filename = f"sessions_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+
+    return send_file(
+        io.BytesIO(output.getvalue().encode('utf-8')),
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name=filename
+    )
+
+@app.route('/export/sessions/excel')
+@login_required
+def export_sessions_excel():
+    """Export sessions to Excel with formatting"""
+    conn = get_db()
+
+    if session.get('user_role') == 'manager':
+        # Managers export team data with filters
+        filter_team = request.args.get('team', '')
+        filter_user = request.args.get('user', '')
+        filter_priority = request.args.get('priority', '')
+        filter_date = request.args.get('date', '')
+
+        query = '''
+            SELECT s.case_number, s.account_name, s.start_time, s.end_time, s.duration,
+                   s.status, s.priority, s.notes, u.name as user_name, u.email as user_email, u.team as user_team
+            FROM sessions s
+            JOIN users u ON s.user_id = u.id
+            WHERE 1=1
+        '''
+        params = []
+
+        if filter_team:
+            query += ' AND u.team = ?'
+            params.append(filter_team)
+        if filter_user:
+            query += ' AND s.user_id = ?'
+            params.append(filter_user)
+        if filter_priority:
+            query += ' AND s.priority = ?'
+            params.append(filter_priority)
+        if filter_date:
+            query += ' AND DATE(s.start_time) = ?'
+            params.append(filter_date)
+
+        query += ' ORDER BY s.start_time DESC'
+        sessions_data = conn.execute(query, params).fetchall()
+    else:
+        # Regular users export their own data
+        sessions_data = conn.execute(
+            'SELECT case_number, account_name, start_time, end_time, duration, status, priority, notes FROM sessions WHERE user_id = ? ORDER BY start_time DESC',
+            (session['user_id'],)
+        ).fetchall()
+
+    conn.close()
+
+    # Create Excel workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Sessions Export"
+
+    # Headers with formatting
+    header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True)
+
+    if session.get('user_role') == 'manager':
+        headers = ['User', 'Email', 'Team', 'Case Number', 'Account', 'Start Time', 'End Time', 'Duration (min)', 'Status', 'Priority', 'Notes']
+    else:
+        headers = ['Case Number', 'Account', 'Start Time', 'End Time', 'Duration (min)', 'Status', 'Priority', 'Notes']
+
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col, value=header)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal='center')
+
+    # Data
+    for row_idx, sess in enumerate(sessions_data, 2):
+        for col_idx, value in enumerate(sess, 1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=value)
+            # Highlight escalated sessions
+            if session.get('user_role') == 'manager' and col_idx == 10 and value == 'escalated':
+                cell.fill = PatternFill(start_color="FFE6E6", end_color="FFE6E6", fill_type="solid")
+                cell.font = Font(color="E74C3C", bold=True)
+            elif col_idx == 7 and value == 'escalated':  # For users
+                cell.fill = PatternFill(start_color="FFE6E6", end_color="FFE6E6", fill_type="solid")
+                cell.font = Font(color="E74C3C", bold=True)
+
+    # Auto-adjust column widths
+    for column in ws.columns:
+        max_length = 0
+        column_letter = column[0].column_letter
+        for cell in column:
+            try:
+                if len(str(cell.value)) > max_length:
+                    max_length = len(cell.value)
+            except:
+                pass
+        adjusted_width = min(max_length + 2, 50)
+        ws.column_dimensions[column_letter].width = adjusted_width
+
+    # Save to bytes
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    filename = f"sessions_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+
+    return send_file(
+        output,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name=filename
+    )
+
+@app.route('/export/analytics/pdf')
+@login_required
+def export_analytics_pdf():
+    """Export analytics report to PDF"""
+    conn = get_db()
+    today = datetime.now().date()
+    week_ago = today - timedelta(days=7)
+    month_start = today.replace(day=1)
+
+    if session.get('user_role') == 'manager':
+        # Manager report - team data
+        filter_team = request.args.get('team', '')
+
+        # Team stats
+        if filter_team:
+            team_filter = ' AND u.team = ?'
+            params = [filter_team]
+        else:
+            team_filter = ''
+            params = []
+
+        # Today's stats
+        today_sessions = conn.execute(
+            f'SELECT COUNT(*) as count, SUM(duration) as total_duration FROM sessions s JOIN users u ON s.user_id = u.id WHERE DATE(s.start_time) = ? AND s.status = "completed" {team_filter}',
+            [today] + params
+        ).fetchone()
+
+        # Week stats
+        week_sessions = conn.execute(
+            f'SELECT COUNT(*) as count, SUM(duration) as total_duration FROM sessions s JOIN users u ON s.user_id = u.id WHERE DATE(s.start_time) >= ? AND s.status = "completed" {team_filter}',
+            [week_ago] + params
+        ).fetchone()
+
+        # Month stats
+        month_sessions = conn.execute(
+            f'SELECT COUNT(*) as count, SUM(duration) as total_duration FROM sessions s JOIN users u ON s.user_id = u.id WHERE DATE(s.start_time) >= ? AND s.status = "completed" {team_filter}',
+            [month_start] + params
+        ).fetchone()
+
+        # Escalated count
+        escalated_count = conn.execute(
+            f'SELECT COUNT(*) as count FROM sessions s JOIN users u ON s.user_id = u.id WHERE s.priority = "escalated" {team_filter}',
+            params
+        ).fetchone()
+
+        # Team performance
+        team_stats = conn.execute(
+            'SELECT u.team, COUNT(s.id) as session_count, SUM(s.duration) as total_duration, AVG(s.duration) as avg_duration FROM sessions s JOIN users u ON s.user_id = u.id WHERE s.status = "completed" AND DATE(s.start_time) >= ? AND u.team IS NOT NULL AND u.team != "" GROUP BY u.team ORDER BY total_duration DESC LIMIT 10',
+            (week_ago,)
+        ).fetchall()
+
+        # Top performers
+        user_stats = conn.execute(
+            f'SELECT u.name, u.email, u.team, COUNT(s.id) as session_count, SUM(s.duration) as total_duration, AVG(s.duration) as avg_duration FROM sessions s JOIN users u ON s.user_id = u.id WHERE s.status = "completed" AND DATE(s.start_time) >= ? {team_filter} GROUP BY u.id ORDER BY total_duration DESC LIMIT 10',
+            [week_ago] + params
+        ).fetchall()
+
+    else:
+        # User report - personal data
+        today_sessions = conn.execute(
+            'SELECT COUNT(*) as count, SUM(duration) as total_duration FROM sessions WHERE user_id = ? AND DATE(start_time) = ? AND status = "completed"',
+            (session['user_id'], today)
+        ).fetchone()
+
+        week_sessions = conn.execute(
+            'SELECT COUNT(*) as count, SUM(duration) as total_duration FROM sessions WHERE user_id = ? AND DATE(start_time) >= ? AND status = "completed"',
+            (session['user_id'], week_ago)
+        ).fetchone()
+
+        month_sessions = conn.execute(
+            'SELECT COUNT(*) as count, SUM(duration) as total_duration FROM sessions WHERE user_id = ? AND DATE(start_time) >= ? AND status = "completed"',
+            (session['user_id'], month_start)
+        ).fetchone()
+
+        escalated_count = conn.execute(
+            'SELECT COUNT(*) as count FROM sessions WHERE user_id = ? AND priority = "escalated"',
+            (session['user_id'],)
+        ).fetchone()
+
+        # Top accounts
+        top_accounts = conn.execute(
+            'SELECT account_name, COUNT(*) as count, SUM(duration) as total_duration FROM sessions WHERE user_id = ? AND status = "completed" GROUP BY account_name ORDER BY total_duration DESC LIMIT 5',
+            (session['user_id'],)
+        ).fetchall()
+
+    conn.close()
+
+    # Create PDF
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+    elements = []
+    styles = getSampleStyleSheet()
+
+    # Title
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#2c3e50'),
+        spaceAfter=30,
+    )
+
+    if session.get('user_role') == 'manager':
+        title_text = "Team Performance Report"
+    else:
+        title_text = f"Performance Report - {session['user_name']}"
+
+    elements.append(Paragraph(title_text, title_style))
+    elements.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", styles['Normal']))
+    elements.append(Spacer(1, 20))
+
+    # Summary Statistics
+    elements.append(Paragraph("Summary Statistics", styles['Heading2']))
+    summary_data = [
+        ['Period', 'Sessions', 'Total Time (min)', 'Avg Time (min)'],
+        ['Today', today_sessions['count'] or 0, today_sessions['total_duration'] or 0,
+         round((today_sessions['total_duration'] or 0) / (today_sessions['count'] or 1), 1)],
+        ['This Week', week_sessions['count'] or 0, week_sessions['total_duration'] or 0,
+         round((week_sessions['total_duration'] or 0) / (week_sessions['count'] or 1), 1)],
+        ['This Month', month_sessions['count'] or 0, month_sessions['total_duration'] or 0,
+         round((month_sessions['total_duration'] or 0) / (month_sessions['count'] or 1), 1)],
+    ]
+
+    if session.get('user_role') == 'manager':
+        summary_data.append(['Escalated Cases', escalated_count['count'] or 0, '-', '-'])
+
+    summary_table = Table(summary_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1.5*inch])
+    summary_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 12),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+    ]))
+    elements.append(summary_table)
+    elements.append(Spacer(1, 20))
+
+    # Additional data for managers
+    if session.get('user_role') == 'manager':
+        # Team Performance
+        if team_stats:
+            elements.append(Paragraph("Team Performance (Last 7 Days)", styles['Heading2']))
+            team_data = [['Team', 'Sessions', 'Total Time (min)', 'Avg Time (min)']]
+            for team in team_stats:
+                team_data.append([
+                    team['team'] or '-',
+                    team['session_count'],
+                    team['total_duration'] or 0,
+                    round(team['avg_duration'] or 0, 1)
+                ])
+
+            team_table = Table(team_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1.5*inch])
+            team_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            elements.append(team_table)
+            elements.append(Spacer(1, 20))
+
+        # Top Performers
+        if user_stats:
+            elements.append(Paragraph("Top Performers (Last 7 Days)", styles['Heading2']))
+            user_data = [['User', 'Team', 'Sessions', 'Total Time (min)']]
+            for user in user_stats[:10]:
+                user_data.append([
+                    user['name'],
+                    user['team'] or '-',
+                    user['session_count'],
+                    user['total_duration'] or 0
+                ])
+
+            user_table = Table(user_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1.5*inch])
+            user_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            elements.append(user_table)
+    else:
+        # Top Accounts for regular users
+        if top_accounts:
+            elements.append(Paragraph("Top Accounts by Time Spent", styles['Heading2']))
+            account_data = [['Account', 'Sessions', 'Total Time (min)']]
+            for account in top_accounts:
+                account_data.append([
+                    account['account_name'],
+                    account['count'],
+                    account['total_duration'] or 0
+                ])
+
+            account_table = Table(account_data, colWidths=[3*inch, 1.5*inch, 1.5*inch])
+            account_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#366092')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            elements.append(account_table)
+
+    # Footer
+    elements.append(Spacer(1, 30))
+    elements.append(Paragraph("Generated by RedGate Session Tracker", styles['Italic']))
+
+    # Build PDF
+    doc.build(elements)
+    buffer.seek(0)
+
+    filename = f"analytics_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+
+    return send_file(
+        buffer,
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=filename
+    )
 
 if __name__ == '__main__':
     init_db()

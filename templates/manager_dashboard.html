@@ -3,7 +3,14 @@
 {% block title %}Manager Dashboard - Session Tracker{% endblock %}
 
 {% block content %}
-<h1>Manager Dashboard</h1>
+<div class="page-header">
+    <h1>Manager Dashboard</h1>
+    <div class="export-buttons">
+        <a href="{{ url_for('export_sessions_csv', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}" class="btn btn-success">📥 Export CSV</a>
+        <a href="{{ url_for('export_sessions_excel', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}" class="btn btn-success">📊 Export Excel</a>
+        <a href="{{ url_for('export_analytics_pdf', team=filter_team) }}" class="btn btn-success">📄 Export PDF Report</a>
+    </div>
+</div>
 
 <div class="manager-stats-grid">
     <div class="stat-card">
