@@ -16,7 +16,9 @@ from reportlab.lib.units import inch
 import pandas as pd
 
 app = Flask(__name__)
-app.secret_key = os.urandom(24)
+# Use fixed secret key from environment or generate one for development
+# IMPORTANT: In production, set SECRET_KEY environment variable
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production-12345678')
 
 # Database configuration - supports both SQLite (local) and PostgreSQL (production)
 DATABASE_TYPE = os.environ.get('DATABASE_TYPE', 'sqlite')

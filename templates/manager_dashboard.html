@@ -4,13 +4,37 @@
 
 {% block content %}
 <div class="page-header">
-    <h1>Manager Dashboard</h1>
+    <h1>Manager Dashboard <span id="lastUpdated" style="font-size: 0.5em; color: #666;"></span></h1>
     <div class="export-buttons">
+        <button onclick="refreshDashboard()" class="btn btn-primary" style="margin-right: 10px;" id="refreshBtn">🔄 Refresh Data</button>
         <a href="{{ url_for('export_sessions_csv', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}" class="btn btn-success">📥 Export CSV</a>
         <a href="{{ url_for('export_sessions_excel', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}" class="btn btn-success">📊 Export Excel</a>
         <a href="{{ url_for('export_analytics_pdf', team=filter_team) }}" class="btn btn-success">📄 Export PDF Report</a>
     </div>
 </div>
+
+<script>
+// Update last refreshed time
+function updateLastRefreshed() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    document.getElementById('lastUpdated').textContent = `(Last updated: ${timeString})`;
+}
+
+function refreshDashboard() {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    btn.textContent = '🔄 Refreshing...';
+
+    // Reload the page with current filters
+    window.location.reload();
+}
+
+// Set initial update time when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    updateLastRefreshed();
+});
+</script>
 
 <div class="manager-stats-grid">
     <div class="stat-card">

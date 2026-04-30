@@ -21,6 +21,8 @@ spec:
         - containerPort: 5000
           protocol: TCP
         env:
+        - name: SECRET_KEY
+          value: "session-tracker-secret-key-production-2026"
         - name: DATABASE_TYPE
           value: "postgresql"
         - name: DATABASE_HOST
