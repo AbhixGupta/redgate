@@ -144,26 +144,30 @@ document.addEventListener('DOMContentLoaded', function() {
     <table>
         <thead>
             <tr>
+                <th>Severity</th>
                 <th>Priority</th>
                 <th>User</th>
                 <th>Team</th>
                 <th>Case Number</th>
                 <th>Account</th>
-                <th>Start Time</th>
+                <th>Start Time (IST)</th>
+                <th>End Time (IST)</th>
                 <th>Duration (min)</th>
                 <th>Status</th>
-                <th>Notes</th>
+                <th>Call Summary</th>
+                <th>Manager Comment</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for sess in all_sessions %}
             <tr class="{% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
+                <td>{{ sess['severity'] or 'Sev 3' }}</td>
                 <td>
                     {% if sess['priority'] == 'escalated' %}
-                    <span class="priority-badge priority-escalated">🚨 ESCALATED</span>
+                    <span class="priority-badge priority-escalated">🚨</span>
                     {% else %}
-                    <span class="priority-badge priority-normal">Normal</span>
+                    <span class="priority-badge priority-normal">-</span>
                     {% endif %}
                 </td>
                 <td>{{ sess['user_name'] }}</td>
@@ -171,12 +175,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td>{{ sess['case_number'] }}</td>
                 <td>{{ sess['account_name'] }}</td>
                 <td>{{ sess['start_time'] }}</td>
+                <td>{{ sess['end_time'] or '-' }}</td>
                 <td>{{ sess['duration'] or 'N/A' }}</td>
                 <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
-                <td>{{ sess['notes'] or '-' }}</td>
+                <td><small>{{ sess['call_summary'] or '-' }}</small></td>
+                <td><small>{{ sess['manager_comment'] or '-' }}</small></td>
                 <td>
                     <div class="action-buttons">
-                        <a href="{{ url_for('edit_session', session_id=sess['id']) }}" class="btn-small btn-edit" title="Edit Notes">✏️</a>
+                        <button class="btn-small btn-edit" onclick="addManagerComment({{ sess['id'] }}, '{{ sess['manager_comment'] or '' }}')" title="Add Manager Comment">💬</button>
                         <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
                             <button type="submit" class="btn-small btn-flag" title="Flag/Unflag">
                                 {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
@@ -252,5 +258,61 @@ document.addEventListener('DOMContentLoaded', function() {
         {% endif %}
     </div>
 </div>
+
+<!-- Modal for adding manager comment -->
+<div id="managerCommentModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeManagerCommentModal()">&times;</span>
+        <h3>Add Manager Comment</h3>
+        <form method="POST" id="managerCommentForm">
+            <textarea name="manager_comment" id="managerCommentText" rows="5" style="width:100%;" placeholder="Add your comment about this session..."></textarea>
+            <br><br>
+            <button type="submit" class="btn btn-primary">Save Comment</button>
+            <button type="button" class="btn btn-secondary" onclick="closeManagerCommentModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function addManagerComment(sessionId, currentComment) {
+    document.getElementById('managerCommentText').value = currentComment;
+    document.getElementById('managerCommentForm').action = '/session/add_manager_comment/' + sessionId;
+    document.getElementById('managerCommentModal').style.display = 'block';
+}
+
+function closeManagerCommentModal() {
+    document.getElementById('managerCommentModal').style.display = 'none';
+}
+</script>
+
+<style>
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 50%;
+    border-radius: 5px;
+}
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.close:hover {
+    color: black;
+}
+</style>
 
 {% endblock %}
