@@ -14,11 +14,38 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.lib.units import inch
 import pandas as pd
+import pytz
 
 app = Flask(__name__)
 # Use fixed secret key from environment or generate one for development
 # IMPORTANT: In production, set SECRET_KEY environment variable
 app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production-12345678')
+
+# Timezone configuration - IST (Indian Standard Time)
+IST = pytz.timezone('Asia/Kolkata')
+
+def get_ist_time():
+    """Get current time in IST"""
+    return datetime.now(IST)
+
+def format_ist_time(dt):
+    """Format datetime to IST string"""
+    if dt is None:
+        return None
+    if isinstance(dt, str):
+        dt = datetime.fromisoformat(dt.replace('Z', '+00:00'))
+    if dt.tzinfo is None:
+        dt = pytz.utc.localize(dt)
+    return dt.astimezone(IST).strftime('%Y-%m-%d %H:%M:%S')
+
+# Severity levels with emojis
+SEVERITY_LEVELS = {
+    'FTS': '🔥 FTS',
+    'Sev 1': '🔴 Sev 1',
+    'Sev 2': '🟠 Sev 2',
+    'Sev 3': '🟡 Sev 3',
+    'Sev 4': '🟢 Sev 4'
+}
 
 # Database configuration - supports both SQLite (local) and PostgreSQL (production)
 DATABASE_TYPE = os.environ.get('DATABASE_TYPE', 'sqlite')
@@ -111,6 +138,7 @@ def init_db():
         conn.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
+                username VARCHAR(50) UNIQUE NOT NULL,
                 email TEXT UNIQUE NOT NULL,
                 name TEXT NOT NULL,
                 password TEXT NOT NULL,
@@ -125,10 +153,12 @@ def init_db():
                 user_id INTEGER NOT NULL,
                 case_number TEXT NOT NULL,
                 account_name TEXT NOT NULL,
+                severity VARCHAR(20) DEFAULT 'Sev 3',
                 start_time TIMESTAMP NOT NULL,
                 end_time TIMESTAMP,
                 duration INTEGER,
-                notes TEXT,
+                call_summary TEXT,
+                manager_comment TEXT,
                 status TEXT DEFAULT 'active',
                 priority TEXT DEFAULT 'normal',
                 updated_at TIMESTAMP,
@@ -141,6 +171,7 @@ def init_db():
         conn.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
                 email TEXT UNIQUE NOT NULL,
                 name TEXT NOT NULL,
                 password TEXT NOT NULL,
@@ -155,10 +186,12 @@ def init_db():
                 user_id INTEGER NOT NULL,
                 case_number TEXT NOT NULL,
                 account_name TEXT NOT NULL,
+                severity TEXT DEFAULT 'Sev 3',
                 start_time TIMESTAMP NOT NULL,
                 end_time TIMESTAMP,
                 duration INTEGER,
-                notes TEXT,
+                call_summary TEXT,
+                manager_comment TEXT,
                 status TEXT DEFAULT 'active',
                 priority TEXT DEFAULT 'normal',
                 updated_at TIMESTAMP,
@@ -201,6 +234,7 @@ def index():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
+        username = request.form['username']
         name = request.form['name']
         email = request.form['email']
         password = request.form['password']
@@ -211,15 +245,18 @@ def register():
 
         conn = get_db()
         try:
-            conn.execute('INSERT INTO users (name, email, password, team, role) VALUES (?, ?, ?, ?, ?)',
-                        (name, email, generate_password_hash(password), team, role))
+            conn.execute('INSERT INTO users (username, name, email, password, team, role) VALUES (?, ?, ?, ?, ?, ?)',
+                        (username, name, email, generate_password_hash(password), team, role))
             conn.commit()
             flash('Registration successful! Please login.', 'success')
             return redirect(url_for('login'))
         except Exception as e:
             # Catch integrity errors from both databases
             if 'unique' in str(e).lower() or 'already exists' in str(e).lower() or 'duplicate' in str(e).lower():
-                flash('Email already exists!', 'error')
+                if 'username' in str(e).lower():
+                    flash('Username already exists! Please choose another.', 'error')
+                else:
+                    flash('Email already exists!', 'error')
             else:
                 flash(f'Registration error: {str(e)}', 'error')
         finally:
@@ -230,16 +267,17 @@ def register():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form['email']
+        username = request.form['username']
         password = request.form['password']
 
         conn = get_db()
-        user = conn.execute('SELECT * FROM users WHERE email = ?', (email,)).fetchone()
+        user = conn.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
         conn.close()
 
         if user and check_password_hash(user['password'], password):
             session['user_id'] = user['id']
             session['user_name'] = user['name']
+            session['username'] = user['username']
             session['user_email'] = user['email']
             session['user_role'] = user['role'] if user['role'] else 'user'
             session['user_team'] = user['team'] if user['team'] else ''
@@ -289,16 +327,19 @@ def start_session():
 
     case_number = request.form['case_number']
     account_name = request.form['account_name']
-    notes = request.form.get('notes', '')
+    severity = request.form.get('severity', 'Sev 3')
+    call_summary = request.form.get('call_summary', '')
 
     conn = get_db()
+    current_time = get_ist_time()
+
     # End any active sessions first
-    conn.execute('UPDATE sessions SET status = "completed", end_time = ?, duration = CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER) WHERE user_id = ? AND status = "active"',
-                (datetime.now(), datetime.now(), session['user_id']))
+    conn.execute('UPDATE sessions SET status = ?, end_time = ?, duration = CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER) WHERE user_id = ? AND status = ?',
+                ('completed', current_time, current_time, session['user_id'], 'active'))
 
     # Start new session
-    conn.execute('INSERT INTO sessions (user_id, case_number, account_name, start_time, notes, status) VALUES (?, ?, ?, ?, ?, "active")',
-                (session['user_id'], case_number, account_name, datetime.now(), notes))
+    conn.execute('INSERT INTO sessions (user_id, case_number, account_name, severity, start_time, call_summary, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                (session['user_id'], case_number, account_name, severity, current_time, call_summary, 'active'))
     conn.commit()
     conn.close()
 
@@ -314,14 +355,15 @@ def end_session():
         return redirect(url_for('manager_dashboard'))
 
     session_id = request.form.get('session_id')
+    current_time = get_ist_time()
 
     conn = get_db()
     if session_id:
-        conn.execute('UPDATE sessions SET status = "completed", end_time = ?, duration = CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER) WHERE id = ? AND user_id = ?',
-                    (datetime.now(), datetime.now(), session_id, session['user_id']))
+        conn.execute('UPDATE sessions SET status = ?, end_time = ?, duration = CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER) WHERE id = ? AND user_id = ?',
+                    ('completed', current_time, current_time, session_id, session['user_id']))
     else:
-        conn.execute('UPDATE sessions SET status = "completed", end_time = ?, duration = CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER) WHERE user_id = ? AND status = "active"',
-                    (datetime.now(), datetime.now(), session['user_id']))
+        conn.execute('UPDATE sessions SET status = ?, end_time = ?, duration = CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER) WHERE user_id = ? AND status = ?',
+                    ('completed', current_time, current_time, session['user_id'], 'active'))
     conn.commit()
     conn.close()
 
@@ -508,37 +550,41 @@ def manager_dashboard():
                          filter_priority=filter_priority,
                          filter_date=filter_date)
 
-@app.route('/session/edit/<int:session_id>', methods=['GET', 'POST'])
+@app.route('/session/edit_call_summary/<int:session_id>', methods=['POST'])
 @login_required
-def edit_session(session_id):
+def edit_call_summary(session_id):
+    """Users can only edit their own call summary"""
     conn = get_db()
+    call_summary = request.form.get('call_summary', '')
 
-    if request.method == 'POST':
-        notes = request.form.get('notes', '')
+    # Check if user owns this session
+    sess = conn.execute('SELECT user_id FROM sessions WHERE id = ?', (session_id,)).fetchone()
 
-        # Check if user owns this session or is a manager
-        sess = conn.execute('SELECT user_id FROM sessions WHERE id = ?', (session_id,)).fetchone()
+    if sess and sess['user_id'] == session['user_id']:
+        conn.execute('UPDATE sessions SET call_summary = ?, updated_at = ? WHERE id = ?',
+                    (call_summary, get_ist_time(), session_id))
+        conn.commit()
+        flash('Call summary updated!', 'success')
+    else:
+        flash('You can only edit your own call summary!', 'error')
 
-        if sess and (sess['user_id'] == session['user_id'] or session.get('user_role') == 'manager'):
-            conn.execute('UPDATE sessions SET notes = ?, updated_at = ? WHERE id = ?',
-                        (notes, datetime.now(), session_id))
-            conn.commit()
-            flash('Session notes updated!', 'success')
-        else:
-            flash('Access denied!', 'error')
+    conn.close()
+    return redirect(request.referrer or url_for('sessions'))
 
-        conn.close()
-        return redirect(request.referrer or url_for('sessions'))
+@app.route('/session/add_manager_comment/<int:session_id>', methods=['POST'])
+@manager_required
+def add_manager_comment(session_id):
+    """Only managers can add manager comments"""
+    conn = get_db()
+    manager_comment = request.form.get('manager_comment', '')
 
-    # GET request - show edit form
-    sess = conn.execute('SELECT * FROM sessions WHERE id = ?', (session_id,)).fetchone()
+    conn.execute('UPDATE sessions SET manager_comment = ?, updated_at = ? WHERE id = ?',
+                (manager_comment, get_ist_time(), session_id))
+    conn.commit()
     conn.close()
 
-    if sess and (sess['user_id'] == session['user_id'] or session.get('user_role') == 'manager'):
-        return render_template('edit_session.html', session_data=sess)
-    else:
-        flash('Access denied!', 'error')
-        return redirect(url_for('sessions'))
+    flash('Manager comment added!', 'success')
+    return redirect(request.referrer or url_for('manager_dashboard'))
 
 @app.route('/session/toggle_priority/<int:session_id>', methods=['POST'])
 @login_required

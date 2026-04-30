@@ -9,12 +9,13 @@
 <div class="active-session">
     <h2>Active Session</h2>
     <div class="session-info">
+        <p><strong>Severity:</strong> {{ active_session['severity'] }}</p>
         <p><strong>Case Number:</strong> {{ active_session['case_number'] }}</p>
         <p><strong>Account Name:</strong> {{ active_session['account_name'] }}</p>
-        <p><strong>Started:</strong> {{ active_session['start_time'] }}</p>
+        <p><strong>Started:</strong> {{ active_session['start_time'] }} IST</p>
         <p><strong>Duration:</strong> <span id="timer" data-start="{{ active_session['start_time'] }}">Calculating...</span></p>
-        {% if active_session['notes'] %}
-        <p><strong>Notes:</strong> {{ active_session['notes'] }}</p>
+        {% if active_session['call_summary'] %}
+        <p><strong>Call Summary:</strong> {{ active_session['call_summary'] }}</p>
         {% endif %}
     </div>
     <form method="POST" action="{{ url_for('end_session') }}">
@@ -35,8 +36,18 @@
             <input type="text" id="account_name" name="account_name" required>
         </div>
         <div class="form-group">
-            <label for="notes">Notes (optional):</label>
-            <textarea id="notes" name="notes" rows="3"></textarea>
+            <label for="severity">Case Severity:</label>
+            <select id="severity" name="severity" required>
+                <option value="FTS">🔥 FTS (First Time Setup)</option>
+                <option value="Sev 1">🔴 Sev 1 (Critical)</option>
+                <option value="Sev 2">🟠 Sev 2 (High)</option>
+                <option value="Sev 3" selected>🟡 Sev 3 (Medium)</option>
+                <option value="Sev 4">🟢 Sev 4 (Low)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="call_summary">Call Summary (optional):</label>
+            <textarea id="call_summary" name="call_summary" rows="3" placeholder="Brief summary of the issue..."></textarea>
         </div>
         <button type="submit" class="btn btn-success">Start Session</button>
     </form>
@@ -49,10 +60,12 @@
     <table>
         <thead>
             <tr>
+                <th>Severity</th>
                 <th>Priority</th>
                 <th>Case Number</th>
                 <th>Account Name</th>
-                <th>Start Time</th>
+                <th>Start Time (IST)</th>
+                <th>End Time (IST)</th>
                 <th>Duration</th>
                 <th>Actions</th>
             </tr>
@@ -60,6 +73,7 @@
         <tbody>
             {% for sess in recent_sessions %}
             <tr class="{% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
+                <td>{{ sess['severity'] }}</td>
                 <td>
                     {% if sess['priority'] == 'escalated' %}
                     <span class="priority-badge priority-escalated">🚨</span>
@@ -70,10 +84,11 @@
                 <td>{{ sess['case_number'] }}</td>
                 <td>{{ sess['account_name'] }}</td>
                 <td>{{ sess['start_time'] }}</td>
+                <td>{{ sess['end_time'] or '-' }}</td>
                 <td>{{ sess['duration'] or 'N/A' }} min</td>
                 <td>
                     <div class="action-buttons">
-                        <a href="{{ url_for('edit_session', session_id=sess['id']) }}" class="btn-small btn-edit" title="Edit Notes">✏️</a>
+                        <button class="btn-small btn-edit" onclick="editCallSummary({{ sess['id'] }}, '{{ sess['call_summary'] or '' }}')" title="Edit Call Summary">✏️</button>
                         <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
                             <button type="submit" class="btn-small btn-flag" title="Flag as Special Case">
                                 {% if sess['priority'] == 'escalated' %}🚩{% else %}⚑{% endif %}
@@ -89,4 +104,61 @@
     <p>No completed sessions yet.</p>
     {% endif %}
 </div>
+
+<!-- Modal for editing call summary -->
+<div id="editModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3>Edit Call Summary</h3>
+        <form method="POST" id="editForm">
+            <textarea name="call_summary" id="editCallSummary" rows="5" style="width:100%;"></textarea>
+            <br><br>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function editCallSummary(sessionId, currentSummary) {
+    document.getElementById('editCallSummary').value = currentSummary;
+    document.getElementById('editForm').action = '/session/edit_call_summary/' + sessionId;
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+</script>
+
+<style>
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 50%;
+    border-radius: 5px;
+}
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.close:hover {
+    color: black;
+}
+</style>
+
 {% endblock %}
