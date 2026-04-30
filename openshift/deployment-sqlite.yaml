@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: session-tracker
+  labels:
+    app: session-tracker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: session-tracker
+  template:
+    metadata:
+      labels:
+        app: session-tracker
+    spec:
+      containers:
+      - name: session-tracker
+        image: image-registry.openshift-image-registry.svc:5000/YOUR_PROJECT/session-tracker:latest
+        ports:
+        - containerPort: 5000
+          protocol: TCP
+        env:
+        - name: DATABASE
+          value: "/app/data/sessions.db"
+        volumeMounts:
+        - name: data-volume
+          mountPath: /app/data
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: session-tracker-pvc

@@ -1,0 +1,15 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: session-tracker
+  labels:
+    app: session-tracker
+spec:
+  to:
+    kind: Service
+    name: session-tracker
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

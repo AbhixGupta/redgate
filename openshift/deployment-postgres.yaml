@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: session-tracker
+  labels:
+    app: session-tracker
+spec:
+  replicas: 2  # Can scale for production
+  selector:
+    matchLabels:
+      app: session-tracker
+  template:
+    metadata:
+      labels:
+        app: session-tracker
+    spec:
+      containers:
+      - name: session-tracker
+        image: image-registry.openshift-image-registry.svc:5000/YOUR_PROJECT/session-tracker:latest
+        ports:
+        - containerPort: 5000
+          protocol: TCP
+        env:
+        - name: DATABASE_TYPE
+          value: "postgresql"
+        - name: DATABASE_HOST
+          value: "postgresql"
+        - name: DATABASE_NAME
+          value: "sessions"
+        - name: DATABASE_USER
+          value: "sessiontracker"
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: database-password
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5

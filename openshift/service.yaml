@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: session-tracker
+  labels:
+    app: session-tracker
+spec:
+  selector:
+    app: session-tracker
+  ports:
+  - name: http
+    port: 5000
+    targetPort: 5000
+    protocol: TCP
+  type: ClusterIP
