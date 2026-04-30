@@ -109,8 +109,8 @@ def login():
             session['user_id'] = user['id']
             session['user_name'] = user['name']
             session['user_email'] = user['email']
-            session['user_role'] = user.get('role', 'user')
-            session['user_team'] = user.get('team', '')
+            session['user_role'] = user['role'] if user['role'] else 'user'
+            session['user_team'] = user['team'] if user['team'] else ''
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid credentials!', 'error')
