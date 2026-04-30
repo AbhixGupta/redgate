@@ -41,7 +41,7 @@ if DATABASE_TYPE == 'postgresql':
                 username VARCHAR(50) UNIQUE NOT NULL,
                 name VARCHAR(100) NOT NULL,
                 email VARCHAR(100) UNIQUE NOT NULL,
-                password_hash VARCHAR(200) NOT NULL,
+                password VARCHAR(200) NOT NULL,
                 team VARCHAR(100),
                 role VARCHAR(20) DEFAULT 'user',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
