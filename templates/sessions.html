@@ -39,7 +39,7 @@
     <tbody>
         {% for sess in sessions %}
         <tr class="{% if sess['status'] == 'active' %}active-row{% endif %} {% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
-            <td>{{ sess['severity'] or 'Sev 3' }}</td>
+            <td><span class="severity-badge severity-{{ (sess['severity'] or 'Sev 3')|replace(' ', '-') }}">{{ sess['severity'] or 'Sev 3' }}</span></td>
             <td>
                 <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
                     <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Click to toggle priority">
