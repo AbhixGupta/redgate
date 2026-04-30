@@ -51,7 +51,7 @@ def execute_query(conn, query, params=None):
     """Execute query with proper parameter style"""
     if DATABASE_TYPE == 'postgresql':
         query = query.replace('?', '%s')
-        cursor = conn.cursor()
+        cursor = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         if params:
             cursor.execute(query, params)
         else:
