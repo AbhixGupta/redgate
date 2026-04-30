@@ -19,9 +19,51 @@ Examples:
 
 import sqlite3
 import sys
+import os
 from datetime import datetime
 
+# Database configuration - supports both SQLite (local) and PostgreSQL (production)
+DATABASE_TYPE = os.environ.get('DATABASE_TYPE', 'sqlite')
 DATABASE = 'sessions.db'
+
+# PostgreSQL connection parameters
+if DATABASE_TYPE == 'postgresql':
+    import psycopg2
+    import psycopg2.extras
+    DB_HOST = os.environ.get('DATABASE_HOST', 'localhost')
+    DB_NAME = os.environ.get('DATABASE_NAME', 'sessions')
+    DB_USER = os.environ.get('DATABASE_USER', 'sessiontracker')
+    DB_PASSWORD = os.environ.get('DATABASE_PASSWORD', '')
+
+def get_db_connection():
+    """Get database connection based on environment"""
+    if DATABASE_TYPE == 'postgresql':
+        return psycopg2.connect(
+            host=DB_HOST,
+            database=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD
+        )
+    else:
+        return sqlite3.connect(DATABASE)
+
+def execute_query(conn, query, params=None):
+    """Execute query with proper parameter style"""
+    if DATABASE_TYPE == 'postgresql':
+        query = query.replace('?', '%s')
+        cursor = conn.cursor()
+        if params:
+            cursor.execute(query, params)
+        else:
+            cursor.execute(query)
+        return cursor
+    else:
+        cursor = conn.cursor()
+        if params:
+            cursor.execute(query, params)
+        else:
+            cursor.execute(query)
+        return cursor
 
 def verify_admin():
     """Security check - warn about admin-only access"""
@@ -52,23 +94,31 @@ def log_promotion(email, admin_user="system"):
 
 def promote_to_manager(email):
     """Promote a user to manager role"""
-    conn = sqlite3.connect(DATABASE)
-    cursor = conn.cursor()
+    conn = get_db_connection()
 
     # Check if user exists
-    user = cursor.execute('SELECT id, name, email, role FROM users WHERE email = ?', (email,)).fetchone()
+    cursor = execute_query(conn, 'SELECT id, name, email, role FROM users WHERE email = ?', (email,))
+    user = cursor.fetchone()
 
     if not user:
         print(f"\n❌ Error: No user found with email '{email}'")
         print("\nAvailable users:")
-        all_users = cursor.execute('SELECT id, name, email, role FROM users').fetchall()
+        all_cursor = execute_query(conn, 'SELECT id, name, email, role FROM users')
+        all_users = all_cursor.fetchall()
         for u in all_users:
-            role_icon = "👑" if u[3] == "manager" else "👤"
-            print(f"  {role_icon} {u[2]} ({u[1]}) - Current role: {u[3]}")
+            role_val = u[3] if DATABASE_TYPE == 'sqlite' else u['role']
+            role_icon = "👑" if role_val == "manager" else "👤"
+            email_val = u[2] if DATABASE_TYPE == 'sqlite' else u['email']
+            name_val = u[1] if DATABASE_TYPE == 'sqlite' else u['name']
+            print(f"  {role_icon} {email_val} ({name_val}) - Current role: {role_val}")
         conn.close()
         return False
 
-    user_id, name, user_email, current_role = user
+    # Handle both SQLite (tuple) and PostgreSQL (dict) results
+    if DATABASE_TYPE == 'postgresql':
+        user_id, name, user_email, current_role = user['id'], user['name'], user['email'], user['role']
+    else:
+        user_id, name, user_email, current_role = user
 
     if current_role == 'manager':
         print(f"\n✓ User '{name}' ({email}) is already a MANAGER!")
@@ -94,7 +144,7 @@ def promote_to_manager(email):
         return False
 
     # Promote to manager
-    cursor.execute('UPDATE users SET role = "manager" WHERE email = ?', (email,))
+    execute_query(conn, 'UPDATE users SET role = ? WHERE email = ?', ('manager', email))
     conn.commit()
     conn.close()
 
@@ -114,17 +164,21 @@ def promote_to_manager(email):
 
 def demote_from_manager(email):
     """Demote a manager back to user role"""
-    conn = sqlite3.connect(DATABASE)
-    cursor = conn.cursor()
+    conn = get_db_connection()
 
-    user = cursor.execute('SELECT id, name, email, role FROM users WHERE email = ?', (email,)).fetchone()
+    cursor = execute_query(conn, 'SELECT id, name, email, role FROM users WHERE email = ?', (email,))
+    user = cursor.fetchone()
 
     if not user:
         print(f"\n❌ Error: No user found with email '{email}'")
         conn.close()
         return False
 
-    user_id, name, user_email, current_role = user
+    # Handle both SQLite (tuple) and PostgreSQL (dict) results
+    if DATABASE_TYPE == 'postgresql':
+        user_id, name, user_email, current_role = user['id'], user['name'], user['email'], user['role']
+    else:
+        user_id, name, user_email, current_role = user
 
     if current_role != 'manager':
         print(f"\n⚠️  User '{name}' ({email}) is not a manager (current role: {current_role})")
@@ -137,7 +191,7 @@ def demote_from_manager(email):
         conn.close()
         return False
 
-    cursor.execute('UPDATE users SET role = "user" WHERE email = ?', (email,))
+    execute_query(conn, 'UPDATE users SET role = ? WHERE email = ?', ('user', email))
     conn.commit()
     conn.close()
 
@@ -153,10 +207,10 @@ def demote_from_manager(email):
 
 def list_all_users():
     """List all users with their roles"""
-    conn = sqlite3.connect(DATABASE)
-    cursor = conn.cursor()
+    conn = get_db_connection()
 
-    users = cursor.execute('SELECT id, name, email, role, team FROM users ORDER BY role DESC, name').fetchall()
+    cursor = execute_query(conn, 'SELECT id, name, email, role, team FROM users ORDER BY role DESC, name')
+    users = cursor.fetchall()
 
     if not users:
         print("\nNo users found in database.")
@@ -172,7 +226,12 @@ def list_all_users():
     user_count = 0
 
     for user in users:
-        user_id, name, email, role, team = user
+        # Handle both SQLite (tuple) and PostgreSQL (dict) results
+        if DATABASE_TYPE == 'postgresql':
+            user_id, name, email, role, team = user['id'], user['name'], user['email'], user['role'], user.get('team')
+        else:
+            user_id, name, email, role, team = user
+
         role_icon = "👑" if role == "manager" else "👤"
         print(f"{user_id:<5} {name:<25} {email:<35} {role_icon} {role:<10} {team or '-':<15}")
 
