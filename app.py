@@ -49,12 +49,11 @@ class DatabaseConnection:
                                 'CAST(EXTRACT(EPOCH FROM (%s - start_time)) / 60 AS INTEGER)')
 
             # PostgreSQL uses single quotes for string literals, not double quotes
-            # Replace double-quoted string literals with single quotes
-            # This handles common cases like status = "active"
+            # Replace ALL double-quoted strings with single quotes
+            # In SQL: double quotes = identifiers (column names), single quotes = string literals
             import re
-            query = re.sub(r'= "(\w+)"', r"= '\1'", query)
-            query = re.sub(r'!= "(\w+)"', r"!= '\1'", query)
-            query = re.sub(r'DEFAULT "(\w+)"', r"DEFAULT '\1'", query)
+            # Match "word" or "phrase with spaces" and convert to 'word' or 'phrase with spaces'
+            query = re.sub(r'"([^"]+)"', r"'\1'", query)
 
             cursor = self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
             if params:
