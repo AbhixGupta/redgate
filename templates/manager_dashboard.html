@@ -3,104 +3,135 @@
 {% block title %}Manager Dashboard - Session Tracker{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Manager Dashboard <span id="lastUpdated" style="font-size: 0.5em; color: #666;"></span></h1>
-    <div class="export-buttons">
-        <button onclick="refreshDashboard()" class="btn btn-primary" style="margin-right: 10px;" id="refreshBtn">🔄 Refresh Data</button>
-        <a href="{{ url_for('export_sessions_csv', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}" class="btn btn-success">📥 Export CSV</a>
-        <a href="{{ url_for('export_sessions_excel', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}" class="btn btn-success">📊 Export Excel</a>
-        <a href="{{ url_for('export_analytics_pdf', team=filter_team) }}" class="btn btn-success">📄 Export PDF Report</a>
+<!-- Dashboard Header with Actions -->
+<div class="dashboard-header">
+    <div class="dashboard-title">
+        <h1>📊 Manager Dashboard</h1>
+        <span id="lastUpdated" class="last-updated"></span>
+    </div>
+    <div class="dashboard-actions">
+        <button onclick="refreshDashboard()" class="btn btn-primary btn-icon" id="refreshBtn">
+            <span class="icon">🔄</span> Refresh
+        </button>
+        <div class="dropdown-wrapper">
+            <button class="btn btn-success btn-icon" onclick="toggleExportMenu()">
+                <span class="icon">📥</span> Export <span class="arrow">▼</span>
+            </button>
+            <div id="exportMenu" class="export-dropdown">
+                <a href="{{ url_for('export_sessions_csv', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}">📄 CSV Format</a>
+                <a href="{{ url_for('export_sessions_excel', team=filter_team, user=filter_user, priority=filter_priority, date=filter_date) }}">📊 Excel Format</a>
+                <a href="{{ url_for('export_analytics_pdf', team=filter_team) }}">📋 PDF Report</a>
+            </div>
+        </div>
     </div>
 </div>
 
-<script>
-// Update last refreshed time
-function updateLastRefreshed() {
-    const now = new Date();
-    const timeString = now.toLocaleTimeString();
-    document.getElementById('lastUpdated').textContent = `(Last updated: ${timeString})`;
-}
-
-function refreshDashboard() {
-    const btn = document.getElementById('refreshBtn');
-    btn.disabled = true;
-    btn.textContent = '🔄 Refreshing...';
-
-    // Reload the page with current filters
-    window.location.reload();
-}
-
-// Set initial update time when page loads
-document.addEventListener('DOMContentLoaded', function() {
-    updateLastRefreshed();
-});
-</script>
-
-<div class="manager-stats-grid">
-    <div class="stat-card">
-        <h3>🚨 Escalated Cases</h3>
-        <p class="stat-number">{{ escalated_count['count'] or 0 }}</p>
-        <p class="stat-label">Require Attention</p>
+<!-- Quick Stats Overview -->
+<div class="stats-overview">
+    <div class="stat-card-modern stat-card-alert">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-content">
+            <div class="stat-value">{{ escalated_count['count'] or 0 }}</div>
+            <div class="stat-label">Escalated Cases</div>
+            <div class="stat-sublabel">Require Immediate Attention</div>
+        </div>
+        {% if escalated_count['count'] and escalated_count['count'] > 0 %}
+        <div class="stat-alert-badge">ACTION NEEDED</div>
+        {% endif %}
     </div>
 
-    <div class="stat-card">
-        <h3>⏰ Active Sessions</h3>
-        <p class="stat-number">{{ active_sessions|length }}</p>
-        <p class="stat-label">In Progress Now</p>
+    <div class="stat-card-modern stat-card-active">
+        <div class="stat-icon">⏰</div>
+        <div class="stat-content">
+            <div class="stat-value">{{ active_sessions|length }}</div>
+            <div class="stat-label">Active Sessions</div>
+            <div class="stat-sublabel">In Progress Right Now</div>
+        </div>
+        {% if active_sessions|length > 0 %}
+        <div class="stat-pulse"></div>
+        {% endif %}
     </div>
 
-    <div class="stat-card">
-        <h3>👥 Total Teams</h3>
-        <p class="stat-number">{{ teams|length }}</p>
-        <p class="stat-label">Active Teams</p>
+    <div class="stat-card-modern stat-card-teams">
+        <div class="stat-icon">👥</div>
+        <div class="stat-content">
+            <div class="stat-value">{{ teams|length }}</div>
+            <div class="stat-label">Active Teams</div>
+            <div class="stat-sublabel">Across Organization</div>
+        </div>
     </div>
 
-    <div class="stat-card">
-        <h3>📊 Sessions Tracked</h3>
-        <p class="stat-number">{{ all_sessions|length }}</p>
-        <p class="stat-label">In Current View</p>
+    <div class="stat-card-modern stat-card-total">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+            <div class="stat-value">{{ all_sessions|length }}</div>
+            <div class="stat-label">Total Sessions</div>
+            <div class="stat-sublabel">In Current View</div>
+        </div>
     </div>
 </div>
 
+<!-- Active Sessions - Live View -->
 {% if active_sessions %}
-<div class="manager-section">
-    <h2>⏰ Currently Active Sessions</h2>
-    <div class="table-wrapper">
-    <table>
-        <thead>
-            <tr>
-                <th>User</th>
-                <th>Team</th>
-                <th>Case Number</th>
-                <th>Account</th>
-                <th>Started</th>
-                <th>Notes</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for sess in active_sessions %}
-            <tr class="active-row">
-                <td>{{ sess['user_name'] }}</td>
-                <td>{{ sess['user_team'] or '-' }}</td>
-                <td>{{ sess['case_number'] }}</td>
-                <td>{{ sess['account_name'] }}</td>
-                <td>{{ sess['start_time'] }}</td>
-                <td>{{ sess['notes'] or '-' }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="manager-section active-sessions-panel">
+    <div class="section-header">
+        <h2><span class="pulse-indicator"></span> Live Active Sessions</h2>
+        <span class="session-count-badge">{{ active_sessions|length }} Active</span>
+    </div>
+    <div class="active-sessions-grid">
+        {% for sess in active_sessions %}
+        <div class="active-session-card">
+            <div class="session-card-header">
+                <div class="user-info">
+                    <div class="user-avatar">{{ sess['user_name'][:2].upper() }}</div>
+                    <div>
+                        <div class="user-name">{{ sess['user_name'] }}</div>
+                        <div class="user-team">{{ sess['user_team'] or 'No Team' }}</div>
+                    </div>
+                </div>
+                <div class="session-time-live">
+                    <span class="time-label">Started</span>
+                    <span class="time-value">{{ sess['start_time'] }}</span>
+                </div>
+            </div>
+            <div class="session-card-body">
+                <div class="session-detail">
+                    <span class="detail-label">Case #</span>
+                    <span class="detail-value">{{ sess['case_number'] }}</span>
+                </div>
+                <div class="session-detail">
+                    <span class="detail-label">Account</span>
+                    <span class="detail-value">{{ sess['account_name'] }}</span>
+                </div>
+                {% if sess['call_summary'] %}
+                <div class="session-notes">
+                    <span class="detail-label">Notes</span>
+                    <div class="notes-preview">{{ sess['call_summary'][:100] }}{% if sess['call_summary']|length > 100 %}...{% endif %}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
     </div>
 </div>
 {% endif %}
 
-<div class="manager-section">
-    <h2>🔍 Filter Sessions</h2>
-    <form method="GET" action="{{ url_for('manager_dashboard') }}" class="filter-form">
-        <div class="filter-row">
-            <div class="filter-item">
-                <label for="team">Team:</label>
-                <select id="team" name="team">
+<!-- Compact Filter Bar -->
+<div class="filter-bar-compact">
+    <button class="filter-toggle-btn" onclick="toggleFilters()">
+        <span class="icon">🔍</span> Filters
+        <span class="filter-count" id="filterCount" style="display: none;"></span>
+        <span class="arrow" id="filterArrow">▼</span>
+    </button>
+    <div class="current-filters" id="currentFilters"></div>
+</div>
+
+<div class="filter-panel" id="filterPanel" style="display: none;">
+    <form method="GET" action="{{ url_for('manager_dashboard') }}" class="modern-filter-form">
+        <div class="filter-grid">
+            <div class="filter-group">
+                <label for="team"><span class="icon">👥</span> Team</label>
+                <select id="team" name="team" class="modern-select">
                     <option value="">All Teams</option>
                     {% for team in teams %}
                     <option value="{{ team['team'] }}" {% if filter_team == team['team'] %}selected{% endif %}>{{ team['team'] }}</option>
@@ -108,161 +139,199 @@ document.addEventListener('DOMContentLoaded', function() {
                 </select>
             </div>
 
-            <div class="filter-item">
-                <label for="user">User:</label>
-                <select id="user" name="user">
+            <div class="filter-group">
+                <label for="user"><span class="icon">👤</span> User</label>
+                <select id="user" name="user" class="modern-select">
                     <option value="">All Users</option>
                     {% for user in users %}
-                    <option value="{{ user['id'] }}" {% if filter_user == user['id']|string %}selected{% endif %}>{{ user['name'] }} ({{ user['email'] }})</option>
+                    <option value="{{ user['id'] }}" {% if filter_user == user['id']|string %}selected{% endif %}>{{ user['name'] }}</option>
                     {% endfor %}
                 </select>
             </div>
 
-            <div class="filter-item">
-                <label for="priority">Priority:</label>
-                <select id="priority" name="priority">
+            <div class="filter-group">
+                <label for="priority"><span class="icon">⚡</span> Priority</label>
+                <select id="priority" name="priority" class="modern-select">
                     <option value="">All Priorities</option>
-                    <option value="escalated" {% if filter_priority == 'escalated' %}selected{% endif %}>🚨 Escalated Only</option>
-                    <option value="normal" {% if filter_priority == 'normal' %}selected{% endif %}>Normal Only</option>
+                    <option value="escalated" {% if filter_priority == 'escalated' %}selected{% endif %}>🚨 Escalated</option>
+                    <option value="normal" {% if filter_priority == 'normal' %}selected{% endif %}>✓ Normal</option>
                 </select>
             </div>
 
-            <div class="filter-item">
-                <label for="date">Date:</label>
-                <input type="date" id="date" name="date" value="{{ filter_date }}">
+            <div class="filter-group">
+                <label for="date"><span class="icon">📅</span> Date</label>
+                <input type="date" id="date" name="date" value="{{ filter_date }}" class="modern-input">
             </div>
+        </div>
 
-            <div class="filter-item">
-                <button type="submit" class="btn btn-primary">Filter</button>
-                <a href="{{ url_for('manager_dashboard') }}" class="btn btn-secondary">Clear</a>
-            </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{{ url_for('manager_dashboard') }}" class="btn btn-secondary">Clear All</a>
         </div>
     </form>
 </div>
 
-<div class="manager-section">
-    <h2>📋 All Sessions</h2>
+<!-- All Sessions Table -->
+<div class="manager-section sessions-table-section">
+    <div class="section-header">
+        <h2>📋 All Sessions</h2>
+        <div class="table-info">
+            <span class="result-count">{{ all_sessions|length }} session(s) found</span>
+        </div>
+    </div>
     {% if all_sessions %}
-    <div class="table-wrapper">
-    <table>
-        <thead>
-            <tr>
-                <th>Severity</th>
-                <th>Priority</th>
-                <th>User</th>
-                <th>Team</th>
-                <th>Case Number</th>
-                <th>Account</th>
-                <th>Start Time (IST)</th>
-                <th>End Time (IST)</th>
-                <th>Duration (min)</th>
-                <th>Status</th>
-                <th>Call Summary</th>
-                <th>Manager Comment</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for sess in all_sessions %}
-            <tr class="{% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
-                <td>{{ sess['severity'] or 'Sev 3' }}</td>
-                <td>
-                    <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
-                        <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Click to toggle priority">
-                            {% if sess['priority'] == 'escalated' %}
-                            🚨 Escalated
-                            {% else %}
-                            ✓ Normal
-                            {% endif %}
-                        </button>
-                    </form>
-                </td>
-                <td>{{ sess['user_name'] }}</td>
-                <td>{{ sess['user_team'] or '-' }}</td>
-                <td>{{ sess['case_number'] }}</td>
-                <td>{{ sess['account_name'] }}</td>
-                <td>{{ sess['start_time'] }}</td>
-                <td>{{ sess['end_time'] or '-' }}</td>
-                <td>{{ sess['duration'] or 'N/A' }}</td>
-                <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
-                <td><small>{{ sess['call_summary'] or '-' }}</small></td>
-                <td><small>{{ sess['manager_comment'] or '-' }}</small></td>
-                <td>
-                    <div class="action-buttons">
-                        <button class="btn-small btn-edit" onclick="addManagerComment({{ sess['id'] }}, '{{ sess['manager_comment'] or '' }}')" title="Add Manager Comment">💬</button>
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-wrapper modern-table">
+        <table class="sessions-table">
+            <thead>
+                <tr>
+                    <th class="col-severity">Severity</th>
+                    <th class="col-priority">Priority</th>
+                    <th class="col-user">User</th>
+                    <th class="col-team">Team</th>
+                    <th class="col-case">Case #</th>
+                    <th class="col-account">Account</th>
+                    <th class="col-time">Start Time</th>
+                    <th class="col-time">End Time</th>
+                    <th class="col-duration">Duration</th>
+                    <th class="col-status">Status</th>
+                    <th class="col-summary">Call Summary</th>
+                    <th class="col-comment">Manager Comment</th>
+                    <th class="col-actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sess in all_sessions %}
+                <tr class="session-row {% if sess['priority'] == 'escalated' %}escalated-row{% endif %} {% if sess['status'] == 'active' %}active-row{% endif %}">
+                    <td class="severity-cell">
+                        <span class="severity-badge severity-{{ sess['severity'] or 'Sev-3' }}">{{ sess['severity'] or 'Sev 3' }}</span>
+                    </td>
+                    <td class="priority-cell">
+                        <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
+                            <button type="submit" class="priority-toggle-btn-sm {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Toggle priority">
+                                {% if sess['priority'] == 'escalated' %}🚨{% else %}✓{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                    <td class="user-cell">
+                        <div class="user-info-inline">
+                            <div class="user-avatar-sm">{{ sess['user_name'][:2].upper() }}</div>
+                            <span>{{ sess['user_name'] }}</span>
+                        </div>
+                    </td>
+                    <td>{{ sess['user_team'] or '-' }}</td>
+                    <td class="case-cell"><strong>{{ sess['case_number'] }}</strong></td>
+                    <td>{{ sess['account_name'] }}</td>
+                    <td class="time-cell">{{ sess['start_time'] }}</td>
+                    <td class="time-cell">{{ sess['end_time'] or '-' }}</td>
+                    <td class="duration-cell">
+                        {% if sess['duration'] %}
+                        <span class="duration-badge">{{ sess['duration'] }} min</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
+                    <td class="summary-cell">
+                        {% if sess['call_summary'] %}
+                        <div class="summary-preview" title="{{ sess['call_summary'] }}">{{ sess['call_summary'][:80] }}{% if sess['call_summary']|length > 80 %}...{% endif %}</div>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="comment-cell">
+                        {% if sess['manager_comment'] %}
+                        <div class="comment-preview" title="{{ sess['manager_comment'] }}">{{ sess['manager_comment'][:60] }}{% if sess['manager_comment']|length > 60 %}...{% endif %}</div>
+                        {% else %}
+                        <button class="add-comment-btn" onclick="addManagerComment({{ sess['id'] }}, '')" title="Add comment">+ Add</button>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cell">
+                        <button class="btn-icon-action" onclick="addManagerComment({{ sess['id'] }}, '{{ sess['manager_comment'] or '' }}')" title="Edit Manager Comment">💬</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
     {% else %}
-    <p>No sessions found matching the filters.</p>
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>No sessions found matching the filters.</p>
+        <a href="{{ url_for('manager_dashboard') }}" class="btn btn-secondary">Clear Filters</a>
+    </div>
     {% endif %}
 </div>
 
-<div class="analytics-grid">
-    <div class="manager-section">
-        <h2>📊 Team Performance (Last 7 Days)</h2>
-        {% if team_stats %}
-        <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Team</th>
-                    <th>Sessions</th>
-                    <th>Total Time (min)</th>
-                    <th>Avg Time (min)</th>
-                </tr>
-            </thead>
-            <tbody>
+<!-- Performance Analytics Grid -->
+<div class="analytics-section">
+    <div class="performance-grid">
+        <!-- Team Performance -->
+        <div class="performance-card">
+            <div class="card-header-modern">
+                <h3><span class="icon">📊</span> Team Performance</h3>
+                <span class="time-badge">Last 7 Days</span>
+            </div>
+            {% if team_stats %}
+            <div class="performance-list">
                 {% for team in team_stats %}
-                <tr>
-                    <td>{{ team['team'] }}</td>
-                    <td>{{ team['session_count'] }}</td>
-                    <td>{{ team['total_duration'] or 0 }}</td>
-                    <td>{{ "%.1f"|format(team['avg_duration'] or 0) }}</td>
-                </tr>
+                <div class="performance-item">
+                    <div class="perf-team-info">
+                        <div class="team-avatar">{{ team['team'][:2].upper() }}</div>
+                        <div class="team-details">
+                            <div class="team-name">{{ team['team'] }}</div>
+                            <div class="team-meta">{{ team['session_count'] }} sessions • {{ team['total_duration'] or 0 }} min total</div>
+                        </div>
+                    </div>
+                    <div class="perf-stats">
+                        <div class="perf-stat-item">
+                            <span class="perf-label">Avg Time</span>
+                            <span class="perf-value">{{ "%.1f"|format(team['avg_duration'] or 0) }} min</span>
+                        </div>
+                        <div class="perf-bar">
+                            <div class="perf-bar-fill" style="width: {{ ((team['avg_duration'] or 0) / 60 * 100) if team['avg_duration'] else 0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
                 {% endfor %}
-            </tbody>
-        </table>
+            </div>
+            {% else %}
+            <div class="empty-state-sm">
+                <p>No team data available</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <p>No team data available.</p>
-        {% endif %}
-    </div>
 
-    <div class="manager-section">
-        <h2>🏆 Top Performers (Last 7 Days)</h2>
-        {% if user_stats %}
-        <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>User</th>
-                    <th>Team</th>
-                    <th>Sessions</th>
-                    <th>Total Time (min)</th>
-                    <th>Avg Time (min)</th>
-                </tr>
-            </thead>
-            <tbody>
+        <!-- Top Performers -->
+        <div class="performance-card">
+            <div class="card-header-modern">
+                <h3><span class="icon">🏆</span> Top Performers</h3>
+                <span class="time-badge">Last 7 Days</span>
+            </div>
+            {% if user_stats %}
+            <div class="performers-list">
                 {% for user in user_stats %}
-                <tr>
-                    <td>{{ user['name'] }}</td>
-                    <td>{{ user['team'] or '-' }}</td>
-                    <td>{{ user['session_count'] }}</td>
-                    <td>{{ user['total_duration'] or 0 }}</td>
-                    <td>{{ "%.1f"|format(user['avg_duration'] or 0) }}</td>
-                </tr>
+                <div class="performer-item {% if loop.index <= 3 %}top-{{ loop.index }}{% endif %}">
+                    <div class="rank-badge">{{ loop.index }}</div>
+                    <div class="performer-info">
+                        <div class="performer-avatar">{{ user['name'][:2].upper() }}</div>
+                        <div class="performer-details">
+                            <div class="performer-name">{{ user['name'] }}</div>
+                            <div class="performer-team">{{ user['team'] or 'No Team' }}</div>
+                        </div>
+                    </div>
+                    <div class="performer-stats">
+                        <div class="stat-chip">{{ user['session_count'] }} sessions</div>
+                        <div class="stat-chip">{{ "%.0f"|format(user['avg_duration'] or 0) }} min avg</div>
+                    </div>
+                </div>
                 {% endfor %}
-            </tbody>
-        </table>
+            </div>
+            {% else %}
+            <div class="empty-state-sm">
+                <p>No user data available</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <p>No user data available.</p>
-        {% endif %}
     </div>
 </div>
 
@@ -281,6 +350,70 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <script>
+// Update last refreshed time
+function updateLastRefreshed() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    document.getElementById('lastUpdated').textContent = `Updated ${timeString}`;
+}
+
+function refreshDashboard() {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="icon">⏳</span> Refreshing...';
+    window.location.reload();
+}
+
+// Export dropdown toggle
+function toggleExportMenu() {
+    const menu = document.getElementById('exportMenu');
+    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const dropdown = document.querySelector('.dropdown-wrapper');
+    if (dropdown && !dropdown.contains(event.target)) {
+        document.getElementById('exportMenu').style.display = 'none';
+    }
+});
+
+// Filter panel toggle
+function toggleFilters() {
+    const panel = document.getElementById('filterPanel');
+    const arrow = document.getElementById('filterArrow');
+    if (panel.style.display === 'none') {
+        panel.style.display = 'block';
+        arrow.textContent = '▲';
+    } else {
+        panel.style.display = 'none';
+        arrow.textContent = '▼';
+    }
+}
+
+// Update current filters display
+function updateFilterDisplay() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentFilters = document.getElementById('currentFilters');
+    const filterCount = document.getElementById('filterCount');
+    let filters = [];
+
+    if (urlParams.get('team')) filters.push(`Team: ${urlParams.get('team')}`);
+    if (urlParams.get('user')) filters.push(`User: ${document.querySelector('#user option:checked')?.text || 'Selected'}`);
+    if (urlParams.get('priority')) filters.push(`Priority: ${urlParams.get('priority')}`);
+    if (urlParams.get('date')) filters.push(`Date: ${urlParams.get('date')}`);
+
+    if (filters.length > 0) {
+        currentFilters.innerHTML = filters.map(f => `<span class="filter-tag">${f}</span>`).join('');
+        filterCount.textContent = filters.length;
+        filterCount.style.display = 'inline-block';
+    } else {
+        currentFilters.innerHTML = '';
+        filterCount.style.display = 'none';
+    }
+}
+
+// Manager comment modal
 function addManagerComment(sessionId, currentComment) {
     document.getElementById('managerCommentText').value = currentComment;
     document.getElementById('managerCommentForm').action = '/session/add_manager_comment/' + sessionId;
@@ -290,9 +423,834 @@ function addManagerComment(sessionId, currentComment) {
 function closeManagerCommentModal() {
     document.getElementById('managerCommentModal').style.display = 'none';
 }
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateLastRefreshed();
+    updateFilterDisplay();
+
+    // Auto-refresh timestamp every minute
+    setInterval(updateLastRefreshed, 60000);
+});
 </script>
 
 <style>
+/* Manager Dashboard Specific Styles */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    margin-bottom: 2rem;
+}
+
+.dashboard-title h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.last-updated {
+    display: block;
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 0.25rem;
+}
+
+.dashboard-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-icon .icon {
+    font-size: 1.1rem;
+}
+
+.dropdown-wrapper {
+    position: relative;
+}
+
+.export-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    min-width: 200px;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.export-dropdown a {
+    display: block;
+    padding: 0.85rem 1.25rem;
+    color: #2c3e50;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.export-dropdown a:last-child {
+    border-bottom: none;
+}
+
+.export-dropdown a:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+/* Modern Stats Cards */
+.stats-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card-modern {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.75rem;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.stat-icon {
+    font-size: 3rem;
+    opacity: 0.9;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-top: 0.25rem;
+}
+
+.stat-sublabel {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 0.25rem;
+}
+
+.stat-card-alert::before {
+    background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.stat-alert-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #e74c3c;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.stat-pulse {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 12px;
+    height: 12px;
+    background: #27ae60;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+/* Active Sessions Panel */
+.active-sessions-panel {
+    background: linear-gradient(135deg, rgba(255, 235, 59, 0.1) 0%, rgba(255, 193, 7, 0.1) 100%);
+    border-left: 5px solid #ffc107;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pulse-indicator {
+    width: 12px;
+    height: 12px;
+    background: #ffc107;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.session-count-badge {
+    background: #ffc107;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.active-sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.25rem;
+}
+
+.active-session-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.active-session-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+.session-card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.user-team {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.session-time-live {
+    text-align: right;
+}
+
+.time-label {
+    display: block;
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+}
+
+.time-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #667eea;
+}
+
+.session-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.session-detail {
+    display: flex;
+    justify-content: space-between;
+}
+
+.detail-label {
+    font-size: 0.85rem;
+    color: #888;
+    font-weight: 500;
+}
+
+.detail-value {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.session-notes {
+    margin-top: 0.5rem;
+}
+
+.notes-preview {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #555;
+    line-height: 1.4;
+}
+
+/* Filter Bar */
+.filter-bar-compact {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.filter-toggle-btn {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-toggle-btn:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.filter-count {
+    background: #667eea;
+    color: white;
+    padding: 0.15rem 0.6rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+}
+
+.current-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-tag {
+    background: #667eea;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.filter-panel {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    margin-bottom: 2rem;
+}
+
+.modern-filter-form .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.filter-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.modern-select, .modern-input {
+    width: 100%;
+    padding: 0.85rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.modern-select:focus, .modern-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Sessions Table */
+.sessions-table-section {
+    margin-top: 2rem;
+}
+
+.table-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.result-count {
+    background: #f0f0f0;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #555;
+}
+
+.modern-table .sessions-table th {
+    font-size: 0.85rem;
+    padding: 1rem 0.75rem;
+}
+
+.modern-table .sessions-table td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+}
+
+.severity-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.severity-badge.severity-FTS {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    color: white;
+}
+
+.severity-badge.severity-Sev-1 {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+}
+
+.severity-badge.severity-Sev-2 {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+}
+
+.severity-badge.severity-Sev-3 {
+    background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+    color: white;
+}
+
+.severity-badge.severity-Sev-4 {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.priority-toggle-btn-sm {
+    padding: 0.4rem 0.8rem;
+    border-radius: 15px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.user-info-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.user-avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.case-cell {
+    color: #667eea;
+}
+
+.time-cell {
+    font-size: 0.85rem;
+    color: #666;
+    white-space: nowrap;
+}
+
+.duration-badge {
+    background: #f0f0f0;
+    padding: 0.3rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+}
+
+.summary-cell, .comment-cell {
+    max-width: 200px;
+}
+
+.summary-preview, .comment-preview {
+    font-size: 0.85rem;
+    color: #666;
+    line-height: 1.4;
+    cursor: help;
+}
+
+.text-muted {
+    color: #999;
+}
+
+.add-comment-btn {
+    background: rgba(102, 126, 234, 0.1);
+    border: 1px dashed #667eea;
+    color: #667eea;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.add-comment-btn:hover {
+    background: #667eea;
+    color: white;
+    border-style: solid;
+}
+
+.btn-icon-action {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-icon-action:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: scale(1.2);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #888;
+    margin-bottom: 1.5rem;
+}
+
+/* Performance Section */
+.analytics-section {
+    margin-top: 2rem;
+}
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+}
+
+.performance-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.card-header-modern {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.card-header-modern h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.time-badge {
+    background: #f0f0f0;
+    padding: 0.4rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: #666;
+    font-weight: 600;
+}
+
+.performance-list, .performers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.performance-item {
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.performance-item:hover {
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.perf-team-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.team-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.team-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1.1rem;
+}
+
+.team-meta {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.perf-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.perf-stat-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+.perf-label {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.perf-value {
+    font-weight: 600;
+    color: #667eea;
+}
+
+.perf-bar {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.perf-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.performer-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.performer-item:hover {
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.performer-item.top-1 {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 193, 7, 0.2) 100%);
+}
+
+.performer-item.top-2 {
+    background: linear-gradient(135deg, rgba(192, 192, 192, 0.2) 0%, rgba(169, 169, 169, 0.2) 100%);
+}
+
+.performer-item.top-3 {
+    background: linear-gradient(135deg, rgba(205, 127, 50, 0.2) 0%, rgba(184, 115, 51, 0.2) 100%);
+}
+
+.rank-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.performer-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.performer-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.performer-name {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.performer-team {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.performer-stats {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.stat-chip {
+    background: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #667eea;
+    white-space: nowrap;
+}
+
+.empty-state-sm {
+    text-align: center;
+    padding: 2rem;
+    color: #888;
+}
+
+/* Modal */
 .modal {
     position: fixed;
     z-index: 1000;
@@ -300,25 +1258,76 @@ function closeManagerCommentModal() {
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.4);
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
 }
+
 .modal-content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 50%;
-    border-radius: 5px;
+    background: white;
+    margin: 10% auto;
+    padding: 2rem;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
+
+.modal-content h3 {
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+}
+
 .close {
     color: #aaa;
     float: right;
     font-size: 28px;
     font-weight: bold;
     cursor: pointer;
+    transition: color 0.3s;
 }
+
 .close:hover {
-    color: black;
+    color: #e74c3c;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .stats-overview {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .active-sessions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .performance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .filter-actions {
+        flex-direction: column;
+    }
+
+    .filter-actions .btn {
+        width: 100%;
+    }
 }
 </style>
 
