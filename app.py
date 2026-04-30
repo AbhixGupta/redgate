@@ -17,44 +17,146 @@ import pandas as pd
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
+
+# Database configuration - supports both SQLite (local) and PostgreSQL (production)
+DATABASE_TYPE = os.environ.get('DATABASE_TYPE', 'sqlite')
 DATABASE = 'sessions.db'
 
+# PostgreSQL connection parameters
+if DATABASE_TYPE == 'postgresql':
+    import psycopg2
+    import psycopg2.extras
+    import psycopg2.errors
+    DB_HOST = os.environ.get('DATABASE_HOST', 'localhost')
+    DB_NAME = os.environ.get('DATABASE_NAME', 'sessions')
+    DB_USER = os.environ.get('DATABASE_USER', 'sessiontracker')
+    DB_PASSWORD = os.environ.get('DATABASE_PASSWORD', '')
+
+class DatabaseConnection:
+    """Wrapper class that makes PostgreSQL and SQLite work identically"""
+    def __init__(self, conn, db_type):
+        self._conn = conn
+        self._db_type = db_type
+
+    def execute(self, query, params=None):
+        """Execute query with automatic parameter conversion"""
+        if self._db_type == 'postgresql':
+            query = query.replace('?', '%s')
+            # Replace SQLite-specific functions
+            query = query.replace('CAST((julianday(?) - julianday(start_time)) * 24 * 60 AS INTEGER)',
+                                'CAST(EXTRACT(EPOCH FROM (? - start_time)) / 60 AS INTEGER)')
+            cursor = self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+            if params:
+                cursor.execute(query, params)
+            else:
+                cursor.execute(query)
+            return cursor
+        else:
+            cursor = self._conn.cursor()
+            if params:
+                cursor.execute(query, params)
+            else:
+                cursor.execute(query)
+            return cursor
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type:
+            self._conn.rollback()
+        self._conn.close()
+
 def get_db():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
+    """Get database connection - SQLite for local, PostgreSQL for production"""
+    if DATABASE_TYPE == 'postgresql':
+        conn = psycopg2.connect(
+            host=DB_HOST,
+            database=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD
+        )
+        return DatabaseConnection(conn, 'postgresql')
+    else:
+        conn = sqlite3.connect(DATABASE)
+        conn.row_factory = sqlite3.Row
+        return DatabaseConnection(conn, 'sqlite')
 
 def init_db():
+    """Initialize database schema - works with both SQLite and PostgreSQL"""
     conn = get_db()
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            email TEXT UNIQUE NOT NULL,
-            name TEXT NOT NULL,
-            password TEXT NOT NULL,
-            team TEXT,
-            role TEXT DEFAULT 'user',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS sessions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            case_number TEXT NOT NULL,
-            account_name TEXT NOT NULL,
-            start_time TIMESTAMP NOT NULL,
-            end_time TIMESTAMP,
-            duration INTEGER,
-            notes TEXT,
-            status TEXT DEFAULT 'active',
-            priority TEXT DEFAULT 'normal',
-            updated_at TIMESTAMP,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    ''')
-    conn.commit()
+
+    if DATABASE_TYPE == 'postgresql':
+        cursor = conn.cursor()
+        # PostgreSQL syntax
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                email TEXT UNIQUE NOT NULL,
+                name TEXT NOT NULL,
+                password TEXT NOT NULL,
+                team TEXT,
+                role TEXT DEFAULT 'user',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS sessions (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                case_number TEXT NOT NULL,
+                account_name TEXT NOT NULL,
+                start_time TIMESTAMP NOT NULL,
+                end_time TIMESTAMP,
+                duration INTEGER,
+                notes TEXT,
+                status TEXT DEFAULT 'active',
+                priority TEXT DEFAULT 'normal',
+                updated_at TIMESTAMP,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        ''')
+        conn.commit()
+        cursor.close()
+    else:
+        # SQLite syntax
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT UNIQUE NOT NULL,
+                name TEXT NOT NULL,
+                password TEXT NOT NULL,
+                team TEXT,
+                role TEXT DEFAULT 'user',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                case_number TEXT NOT NULL,
+                account_name TEXT NOT NULL,
+                start_time TIMESTAMP NOT NULL,
+                end_time TIMESTAMP,
+                duration INTEGER,
+                notes TEXT,
+                status TEXT DEFAULT 'active',
+                priority TEXT DEFAULT 'normal',
+                updated_at TIMESTAMP,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        ''')
+        conn.commit()
+
     conn.close()
 
 def login_required(f):
@@ -103,8 +205,12 @@ def register():
             conn.commit()
             flash('Registration successful! Please login.', 'success')
             return redirect(url_for('login'))
-        except sqlite3.IntegrityError:
-            flash('Email already exists!', 'error')
+        except Exception as e:
+            # Catch integrity errors from both databases
+            if 'unique' in str(e).lower() or 'already exists' in str(e).lower() or 'duplicate' in str(e).lower():
+                flash('Email already exists!', 'error')
+            else:
+                flash(f'Registration error: {str(e)}', 'error')
         finally:
             conn.close()
 
