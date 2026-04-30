@@ -232,6 +232,33 @@ nav {
     border-left: 5px solid #ffc107;
 }
 
+.active-notes-section {
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    border: 2px solid #ffc107;
+}
+
+.active-notes-section h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.active-notes-section textarea {
+    min-height: 120px;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.session-actions {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid rgba(255, 193, 7, 0.3);
+}
+
 .active-session h2,
 .start-session h2,
 .recent-sessions h2 {
