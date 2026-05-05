@@ -1,0 +1,178 @@
+stages:
+  - lint
+  - test
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: "20"
+  POSTGRES_VERSION: "14-alpine"
+  DOCKER_DRIVER: overlay2
+
+# Templates
+.node_template: &node_template
+  image: node:${NODE_VERSION}-alpine
+  before_script:
+    - npm ci
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+
+.postgres_service: &postgres_service
+  services:
+    - name: postgres:${POSTGRES_VERSION}
+      alias: postgres
+  variables:
+    POSTGRES_DB: test_db
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DATABASE_URL: postgresql://postgres:postgres@postgres:5432/test_db
+
+# Backend Jobs
+backend:lint:
+  <<: *node_template
+  stage: lint
+  script:
+    - cd apps/api
+    - npm run lint
+    - npm run type-check
+  only:
+    - merge_requests
+    - main
+    - develop
+
+backend:test:
+  <<: [*node_template, *postgres_service]
+  stage: test
+  script:
+    - cd apps/api
+    - npm test -- --coverage
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: apps/api/coverage/cobertura-coverage.xml
+    paths:
+      - apps/api/coverage/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Frontend Jobs
+frontend:lint:
+  <<: *node_template
+  stage: lint
+  script:
+    - cd apps/web
+    - npm run lint
+    - npm run type-check
+  only:
+    - merge_requests
+    - main
+    - develop
+
+frontend:test:
+  <<: *node_template
+  stage: test
+  script:
+    - cd apps/web
+    - npm test -- --coverage
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: apps/web/coverage/cobertura-coverage.xml
+    paths:
+      - apps/web/coverage/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+
+frontend:build:
+  <<: *node_template
+  stage: build
+  script:
+    - cd apps/web
+    - npm run build
+  artifacts:
+    paths:
+      - apps/web/.next/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# E2E Tests
+e2e:test:
+  image: mcr.microsoft.com/playwright:v1.40.0-focal
+  stage: test
+  <<: *postgres_service
+  before_script:
+    - npm ci
+    - npx playwright install
+  script:
+    - npx playwright test
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+
+# Docker Build
+docker:build-api:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -f docker/Dockerfile.api -t $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA -t $CI_REGISTRY_IMAGE/api:latest .
+    - docker push $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/api:latest
+  only:
+    - main
+    - develop
+
+docker:build-web:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -f docker/Dockerfile.web -t $CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA -t $CI_REGISTRY_IMAGE/web:latest .
+    - docker push $CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/web:latest
+  only:
+    - main
+    - develop
+
+# Deploy (placeholder)
+deploy:production:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+  script:
+    - echo "Deployment to production would happen here"
+    - echo "Example: SSH to server and run docker-compose pull && docker-compose up -d"
+  environment:
+    name: production
+    url: https://redgate.yourdomain.com
+  only:
+    - main
+  when: manual

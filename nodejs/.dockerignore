@@ -1,0 +1,64 @@
+# Dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Build outputs
+dist
+.next
+out
+build
+
+# Development files
+.git
+.gitignore
+.env
+.env.local
+.env.development
+.env.test
+*.md
+README.md
+CHANGELOG.md
+
+# Testing
+coverage
+.nyc_output
+test
+e2e
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+vitest.config.ts
+playwright.config.ts
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*.swn
+.DS_Store
+
+# Logs
+logs
+*.log
+
+# Misc
+.turbo
+.cache
+tmp
+temp
+
+# Documentation
+docs
+
+# Scripts (if not needed in container)
+scripts
+
+# Docker files
+Dockerfile*
+docker-compose*.yml
+.dockerignore

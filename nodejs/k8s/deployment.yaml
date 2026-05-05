@@ -1,0 +1,315 @@
+# Complete Kubernetes deployment manifest for RedGate Session Tracker
+# Apply with: kubectl apply -f k8s/deployment.yaml
+
+---
+# Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: redgate
+
+---
+# Secrets
+apiVersion: v1
+kind: Secret
+metadata:
+  name: redgate-secrets
+  namespace: redgate
+type: Opaque
+stringData:
+  postgres-db: redgate_sessions
+  postgres-user: postgres
+  postgres-password: CHANGE_THIS_PASSWORD
+  jwt-secret: CHANGE_THIS_JWT_SECRET_MIN_32_CHARS
+  jwt-refresh-secret: CHANGE_THIS_REFRESH_SECRET_MIN_32_CHARS
+  database-url: postgresql://postgres:CHANGE_THIS_PASSWORD@postgres:5432/redgate_sessions
+
+---
+# ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redgate-config
+  namespace: redgate
+data:
+  NODE_ENV: "production"
+  API_PORT: "3001"
+  JWT_ACCESS_EXPIRES_IN: "15m"
+  JWT_REFRESH_EXPIRES_IN: "7d"
+  ALLOWED_ORIGINS: "https://redgate.yourdomain.com"
+  NEXT_PUBLIC_API_URL: "https://api.redgate.yourdomain.com/api"
+
+---
+# PostgreSQL PVC
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: redgate
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+
+---
+# PostgreSQL Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: redgate
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:14-alpine
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: redgate-secrets
+              key: postgres-db
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: redgate-secrets
+              key: postgres-user
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redgate-secrets
+              key: postgres-password
+        ports:
+        - containerPort: 5432
+          name: postgres
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        livenessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - postgres
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - postgres
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+      volumes:
+      - name: postgres-storage
+        persistentVolumeClaim:
+          claimName: postgres-pvc
+
+---
+# PostgreSQL Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: redgate
+spec:
+  selector:
+    app: postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
+  type: ClusterIP
+
+---
+# API Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redgate-api
+  namespace: redgate
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: redgate-api
+  template:
+    metadata:
+      labels:
+        app: redgate-api
+    spec:
+      containers:
+      - name: api
+        image: your-registry/redgate-api:latest
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: redgate-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: redgate-secrets
+              key: jwt-secret
+        - name: JWT_REFRESH_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: redgate-secrets
+              key: jwt-refresh-secret
+        envFrom:
+        - configMapRef:
+            name: redgate-config
+        ports:
+        - containerPort: 3001
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3001
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+# API Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: redgate-api
+  namespace: redgate
+spec:
+  selector:
+    app: redgate-api
+  ports:
+  - port: 3001
+    targetPort: 3001
+  type: ClusterIP
+
+---
+# Web Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redgate-web
+  namespace: redgate
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: redgate-web
+  template:
+    metadata:
+      labels:
+        app: redgate-web
+    spec:
+      containers:
+      - name: web
+        image: your-registry/redgate-web:latest
+        envFrom:
+        - configMapRef:
+            name: redgate-config
+        ports:
+        - containerPort: 3000
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+
+---
+# Web Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: redgate-web
+  namespace: redgate
+spec:
+  selector:
+    app: redgate-web
+  ports:
+  - port: 80
+    targetPort: 3000
+  type: LoadBalancer
+
+---
+# Ingress (optional - requires ingress controller)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: redgate-ingress
+  namespace: redgate
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  tls:
+  - hosts:
+    - redgate.yourdomain.com
+    - api.redgate.yourdomain.com
+    secretName: redgate-tls
+  rules:
+  - host: redgate.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: redgate-web
+            port:
+              number: 80
+  - host: api.redgate.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: redgate-api
+            port:
+              number: 3001
