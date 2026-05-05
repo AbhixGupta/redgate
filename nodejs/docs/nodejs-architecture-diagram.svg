@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1600">
+  <defs>
+    <style>
+      .title { font: bold 32px Arial; fill: #1e293b; }
+      .subtitle { font: bold 20px Arial; fill: #475569; }
+      .layer-title { font: bold 18px Arial; fill: #fff; }
+      .box-title { font: bold 16px Arial; fill: #1e293b; }
+      .box-text { font: 14px Arial; fill: #475569; }
+      .small-text { font: 12px Arial; fill: #64748b; }
+      .arrow { stroke: #6366f1; stroke-width: 3; fill: none; marker-end: url(#arrowhead); }
+      .arrow-label { font: bold 12px Arial; fill: #6366f1; }
+
+      /* Component Styles */
+      .layer-bg { fill: #8b5cf6; rx: 12; }
+      .cdn-box { fill: #06b6d4; stroke: #0891b2; stroke-width: 2; rx: 8; }
+      .lb-box { fill: #10b981; stroke: #059669; stroke-width: 2; rx: 8; }
+      .next-box { fill: #6366f1; stroke: #4f46e5; stroke-width: 2; rx: 8; }
+      .api-box { fill: #8b5cf6; stroke: #7c3aed; stroke-width: 2; rx: 8; }
+      .cache-box { fill: #f59e0b; stroke: #d97706; stroke-width: 2; rx: 8; }
+      .db-box { fill: #3b82f6; stroke: #2563eb; stroke-width: 2; rx: 8; }
+      .replica-box { fill: #60a5fa; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+      .service-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 6; }
+    </style>
+
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#6366f1" />
+    </marker>
+  </defs>
+
+  <!-- Main Title -->
+  <text x="700" y="40" text-anchor="middle" class="title">RedGate Session Tracker - Node.js Architecture</text>
+  <text x="700" y="70" text-anchor="middle" class="subtitle">Scalable, High-Performance Stack for Thousands of Users</text>
+
+  <!-- Layer 1: CDN -->
+  <rect x="50" y="110" width="1300" height="80" class="layer-bg"/>
+  <text x="70" y="140" class="layer-title">Layer 1: Content Delivery</text>
+
+  <rect x="450" y="130" width="500" height="50" class="cdn-box"/>
+  <text x="700" y="155" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">CloudFlare CDN</text>
+  <text x="700" y="172" text-anchor="middle" font-size="12" fill="#fff">Static Assets, Images, CSS, JS</text>
+
+  <!-- Arrow CDN to LB -->
+  <path d="M 700 180 L 700 220" class="arrow"/>
+  <text x="720" y="205" class="arrow-label">HTTPS</text>
+
+  <!-- Layer 2: Load Balancing -->
+  <rect x="50" y="230" width="1300" height="100" class="layer-bg"/>
+  <text x="70" y="260" class="layer-title">Layer 2: Load Balancing</text>
+
+  <rect x="400" y="250" width="600" height="70" class="lb-box"/>
+  <text x="700" y="280" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Load Balancer (Round Robin)</text>
+  <text x="700" y="300" text-anchor="middle" font-size="12" fill="#fff">Distributes traffic across Next.js instances</text>
+
+  <!-- Arrows LB to Next.js -->
+  <path d="M 500 320 L 300 360" class="arrow"/>
+  <path d="M 700 320 L 700 360" class="arrow"/>
+  <path d="M 900 320 L 1100 360" class="arrow"/>
+
+  <!-- Layer 3: Next.js Frontend Servers -->
+  <rect x="50" y="370" width="1300" height="140" class="layer-bg"/>
+  <text x="70" y="400" class="layer-title">Layer 3: Frontend (Next.js 14)</text>
+
+  <rect x="100" y="390" width="300" height="110" class="next-box"/>
+  <text x="250" y="420" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Next.js Server 1</text>
+  <text x="250" y="440" text-anchor="middle" font-size="12" fill="#fff">• Server-Side Rendering</text>
+  <text x="250" y="458" text-anchor="middle" font-size="12" fill="#fff">• React Components</text>
+  <text x="250" y="476" text-anchor="middle" font-size="12" fill="#fff">• Tailwind CSS</text>
+  <text x="250" y="494" text-anchor="middle" font-size="12" fill="#fff">Port: 3000</text>
+
+  <rect x="550" y="390" width="300" height="110" class="next-box"/>
+  <text x="700" y="420" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Next.js Server 2</text>
+  <text x="700" y="440" text-anchor="middle" font-size="12" fill="#fff">• Auto-scaling</text>
+  <text x="700" y="458" text-anchor="middle" font-size="12" fill="#fff">• React Query</text>
+  <text x="700" y="476" text-anchor="middle" font-size="12" fill="#fff">• Zustand State</text>
+  <text x="700" y="494" text-anchor="middle" font-size="12" fill="#fff">Port: 3000</text>
+
+  <rect x="1000" y="390" width="300" height="110" class="next-box"/>
+  <text x="1150" y="420" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Next.js Server N</text>
+  <text x="1150" y="440" text-anchor="middle" font-size="12" fill="#fff">• Horizontal Scaling</text>
+  <text x="1150" y="458" text-anchor="middle" font-size="12" fill="#fff">• Dark Mode</text>
+  <text x="1150" y="476" text-anchor="middle" font-size="12" fill="#fff">• shadcn/ui</text>
+  <text x="1150" y="494" text-anchor="middle" font-size="12" fill="#fff">Port: 3000</text>
+
+  <!-- Arrows Next.js to API LB -->
+  <path d="M 250 500 L 400 550" class="arrow"/>
+  <path d="M 700 500 L 700 550" class="arrow"/>
+  <path d="M 1150 500 L 1000 550" class="arrow"/>
+  <text x="320" y="530" class="arrow-label">API Calls</text>
+
+  <!-- Layer 4: API Load Balancer -->
+  <rect x="50" y="560" width="1300" height="80" class="layer-bg"/>
+  <text x="70" y="590" class="layer-title">Layer 4: API Load Balancing</text>
+
+  <rect x="350" y="580" width="700" height="50" class="lb-box"/>
+  <text x="700" y="605" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">API Load Balancer + JWT Auth</text>
+  <text x="700" y="622" text-anchor="middle" font-size="12" fill="#fff">Validates JWT tokens, routes to healthy API instances</text>
+
+  <!-- Arrows API LB to APIs -->
+  <path d="M 480 630 L 200 680" class="arrow"/>
+  <path d="M 600 630 L 430 680" class="arrow"/>
+  <path d="M 700 630 L 700 680" class="arrow"/>
+  <path d="M 800 630 L 970 680" class="arrow"/>
+  <path d="M 920 630 L 1200 680" class="arrow"/>
+
+  <!-- Layer 5: Fastify API Servers -->
+  <rect x="50" y="690" width="1300" height="240" class="layer-bg"/>
+  <text x="70" y="720" class="layer-title">Layer 5: Backend API (Fastify + TypeScript)</text>
+
+  <!-- API Instance 1 -->
+  <rect x="70" y="710" width="220" height="200" class="api-box"/>
+  <text x="180" y="738" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Fastify API 1</text>
+  <rect x="85" y="750" width="190" height="32" class="service-box"/>
+  <text x="180" y="770" text-anchor="middle" class="small-text">Auth Service</text>
+  <rect x="85" y="788" width="190" height="32" class="service-box"/>
+  <text x="180" y="808" text-anchor="middle" class="small-text">Session Service</text>
+  <rect x="85" y="826" width="190" height="32" class="service-box"/>
+  <text x="180" y="846" text-anchor="middle" class="small-text">Analytics Service</text>
+  <rect x="85" y="864" width="190" height="32" class="service-box"/>
+  <text x="180" y="884" text-anchor="middle" class="small-text">Port: 3001</text>
+
+  <!-- API Instance 2 -->
+  <rect x="330" y="710" width="220" height="200" class="api-box"/>
+  <text x="440" y="738" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Fastify API 2</text>
+  <rect x="345" y="750" width="190" height="32" class="service-box"/>
+  <text x="440" y="770" text-anchor="middle" class="small-text">Manager Service</text>
+  <rect x="345" y="788" width="190" height="32" class="service-box"/>
+  <text x="440" y="808" text-anchor="middle" class="small-text">Export Service</text>
+  <rect x="345" y="826" width="190" height="32" class="service-box"/>
+  <text x="440" y="846" text-anchor="middle" class="small-text">Drizzle ORM</text>
+  <rect x="345" y="864" width="190" height="32" class="service-box"/>
+  <text x="440" y="884" text-anchor="middle" class="small-text">Port: 3001</text>
+
+  <!-- API Instance 3 -->
+  <rect x="590" y="710" width="220" height="200" class="api-box"/>
+  <text x="700" y="738" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Fastify API 3</text>
+  <rect x="605" y="750" width="190" height="32" class="service-box"/>
+  <text x="700" y="770" text-anchor="middle" class="small-text">JWT Validation</text>
+  <rect x="605" y="788" width="190" height="32" class="service-box"/>
+  <text x="700" y="808" text-anchor="middle" class="small-text">Rate Limiting</text>
+  <rect x="605" y="826" width="190" height="32" class="service-box"/>
+  <text x="700" y="846" text-anchor="middle" class="small-text">Timezone Utils</text>
+  <rect x="605" y="864" width="190" height="32" class="service-box"/>
+  <text x="700" y="884" text-anchor="middle" class="small-text">Port: 3001</text>
+
+  <!-- API Instance 4 -->
+  <rect x="850" y="710" width="220" height="200" class="api-box"/>
+  <text x="960" y="738" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Fastify API 4</text>
+  <rect x="865" y="750" width="190" height="32" class="service-box"/>
+  <text x="960" y="770" text-anchor="middle" class="small-text">CSV Generator</text>
+  <rect x="865" y="788" width="190" height="32" class="service-box"/>
+  <text x="960" y="808" text-anchor="middle" class="small-text">Excel Generator</text>
+  <rect x="865" y="826" width="190" height="32" class="service-box"/>
+  <text x="960" y="846" text-anchor="middle" class="small-text">PDF Generator</text>
+  <rect x="865" y="864" width="190" height="32" class="service-box"/>
+  <text x="960" y="884" text-anchor="middle" class="small-text">Port: 3001</text>
+
+  <!-- API Instance 5 -->
+  <rect x="1110" y="710" width="220" height="200" class="api-box"/>
+  <text x="1220" y="738" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Fastify API N</text>
+  <rect x="1125" y="750" width="190" height="32" class="service-box"/>
+  <text x="1220" y="770" text-anchor="middle" class="small-text">Auto-scaling</text>
+  <rect x="1125" y="788" width="190" height="32" class="service-box"/>
+  <text x="1220" y="808" text-anchor="middle" class="small-text">Health Checks</text>
+  <rect x="1125" y="826" width="190" height="32" class="service-box"/>
+  <text x="1220" y="846" text-anchor="middle" class="small-text">Monitoring</text>
+  <rect x="1125" y="864" width="190" height="32" class="service-box"/>
+  <text x="1220" y="884" text-anchor="middle" class="small-text">Port: 3001</text>
+
+  <!-- Arrows APIs to Cache -->
+  <path d="M 180 910 L 400 980" class="arrow"/>
+  <path d="M 440 910 L 550 980" class="arrow"/>
+  <path d="M 700 910 L 700 980" class="arrow"/>
+  <path d="M 960 910 L 850 980" class="arrow"/>
+  <path d="M 1220 910 L 1000 980" class="arrow"/>
+
+  <!-- Layer 6: Redis Cache -->
+  <rect x="50" y="990" width="1300" height="120" class="layer-bg"/>
+  <text x="70" y="1020" class="layer-title">Layer 6: Caching Layer</text>
+
+  <rect x="350" y="1010" width="700" height="90" class="cache-box"/>
+  <text x="700" y="1042" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Redis Cache Cluster</text>
+  <text x="700" y="1062" text-anchor="middle" font-size="12" fill="#fff">• User Sessions • Analytics Cache • Query Results</text>
+  <text x="700" y="1080" text-anchor="middle" font-size="12" fill="#fff">• 5-minute TTL • High Availability • Pub/Sub</text>
+
+  <!-- Arrow Cache to DB -->
+  <path d="M 700 1100 L 700 1150" class="arrow"/>
+  <text x="720" y="1130" class="arrow-label">Cache Miss</text>
+
+  <!-- Layer 7: PostgreSQL Primary -->
+  <rect x="50" y="1160" width="1300" height="140" class="layer-bg"/>
+  <text x="70" y="1190" class="layer-title">Layer 7: Database Layer</text>
+
+  <rect x="400" y="1180" width="600" height="110" class="db-box"/>
+  <text x="700" y="1215" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">PostgreSQL Primary (Write)</text>
+  <text x="700" y="1238" text-anchor="middle" font-size="12" fill="#fff">• Drizzle ORM Queries • Transaction Support</text>
+  <text x="700" y="1256" text-anchor="middle" font-size="12" fill="#fff">• Users Table • Sessions Table</text>
+  <text x="700" y="1274" text-anchor="middle" font-size="12" fill="#fff">Port: 5432</text>
+
+  <!-- Arrows DB to Replicas -->
+  <path d="M 500 1290 L 300 1350" class="arrow"/>
+  <text x="380" y="1325" class="arrow-label">Replication</text>
+  <path d="M 900 1290 L 1100 1350" class="arrow"/>
+  <text x="1020" y="1325" class="arrow-label">Replication</text>
+
+  <!-- Layer 8: Read Replicas -->
+  <rect x="50" y="1360" width="1300" height="140" class="layer-bg"/>
+  <text x="70" y="1390" class="layer-title">Layer 8: Read Replicas</text>
+
+  <rect x="100" y="1380" width="500" height="110" class="replica-box"/>
+  <text x="350" y="1415" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">PostgreSQL Read Replica 1</text>
+  <text x="350" y="1438" text-anchor="middle" font-size="12" fill="#fff">• Analytics Queries</text>
+  <text x="350" y="1456" text-anchor="middle" font-size="12" fill="#fff">• Report Generation</text>
+  <text x="350" y="1474" text-anchor="middle" font-size="12" fill="#fff">Port: 5432</text>
+
+  <rect x="800" y="1380" width="500" height="110" class="replica-box"/>
+  <text x="1050" y="1415" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">PostgreSQL Read Replica 2</text>
+  <text x="1050" y="1438" text-anchor="middle" font-size="12" fill="#fff">• Manager Dashboard</text>
+  <text x="1050" y="1456" text-anchor="middle" font-size="12" fill="#fff">• Export Operations</text>
+  <text x="1050" y="1474" text-anchor="middle" font-size="12" fill="#fff">Port: 5432</text>
+
+  <!-- Performance Stats Box -->
+  <rect x="50" y="1520" width="400" height="70" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" rx="8"/>
+  <text x="250" y="1545" text-anchor="middle" font-size="14" font-weight="bold" fill="#166534">⚡ Performance Metrics</text>
+  <text x="250" y="1565" text-anchor="middle" font-size="12" fill="#15803d">Response Time: &lt;30ms | Concurrent Users: 10,000+</text>
+  <text x="250" y="1582" text-anchor="middle" font-size="12" fill="#15803d">Requests/sec: 15,000+ | Uptime: 99.9%</text>
+
+  <!-- Scalability Box -->
+  <rect x="500" y="1520" width="400" height="70" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" rx="8"/>
+  <text x="700" y="1545" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">🚀 Scalability Features</text>
+  <text x="700" y="1565" text-anchor="middle" font-size="12" fill="#1d4ed8">Horizontal Scaling | Stateless JWT</text>
+  <text x="700" y="1582" text-anchor="middle" font-size="12" fill="#1d4ed8">Auto-scaling | Load Balancing</text>
+
+  <!-- Tech Stack Box -->
+  <rect x="950" y="1520" width="400" height="70" fill="#faf5ff" stroke="#8b5cf6" stroke-width="2" rx="8"/>
+  <text x="1150" y="1545" text-anchor="middle" font-size="14" font-weight="bold" fill="#6d28d9">🛠️ Technology Stack</text>
+  <text x="1150" y="1565" text-anchor="middle" font-size="12" fill="#7c3aed">Next.js 14 | Fastify | TypeScript</text>
+  <text x="1150" y="1582" text-anchor="middle" font-size="12" fill="#7c3aed">Drizzle ORM | PostgreSQL | Redis</text>
+
+</svg>

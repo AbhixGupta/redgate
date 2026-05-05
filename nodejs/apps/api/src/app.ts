@@ -3,6 +3,9 @@ import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import { JWT_CONFIG } from './utils/jwt.util.js';
+import { authenticate, requireManager } from './middleware/auth.middleware.js';
+import { authRoutes } from './routes/auth.routes.js';
+import { sessionRoutes } from './routes/session.routes.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -36,6 +39,10 @@ export async function buildApp() {
     timeWindow: '1 minute',
   });
 
+  // Register auth middleware as decorators
+  app.decorate('authenticate', authenticate);
+  app.decorate('requireManager', requireManager);
+
   // Health check endpoint
   app.get('/health', async () => {
     return {
@@ -47,9 +54,10 @@ export async function buildApp() {
 
   // API prefix
   app.register(async (apiRoutes) => {
-    // TODO: Register route modules here
-    // await apiRoutes.register(authRoutes, { prefix: '/auth' });
-    // await apiRoutes.register(sessionRoutes, { prefix: '/sessions' });
+    // Register route modules
+    await apiRoutes.register(authRoutes, { prefix: '/auth' });
+    await apiRoutes.register(sessionRoutes, { prefix: '/sessions' });
+    // TODO: Register remaining routes
     // await apiRoutes.register(analyticsRoutes, { prefix: '/analytics' });
     // await apiRoutes.register(managerRoutes, { prefix: '/manager' });
     // await apiRoutes.register(exportRoutes, { prefix: '/exports' });
@@ -57,7 +65,14 @@ export async function buildApp() {
     apiRoutes.get('/', async () => {
       return {
         message: 'RedGate Session Tracker API v2.0',
-        docs: '/api/docs'
+        version: '2.0.0',
+        endpoints: {
+          auth: '/api/auth',
+          sessions: '/api/sessions',
+          analytics: '/api/analytics (coming soon)',
+          manager: '/api/manager (coming soon)',
+          exports: '/api/exports (coming soon)',
+        }
       };
     });
   }, { prefix: '/api' });
