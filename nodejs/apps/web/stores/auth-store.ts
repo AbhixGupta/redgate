@@ -36,13 +36,13 @@ export const useAuthStore = create<AuthState>()(
 
           // Store tokens
           if (typeof window !== 'undefined') {
-            localStorage.setItem('auth_token', response.token);
+            localStorage.setItem('auth_token', response.accessToken);
             localStorage.setItem('refresh_token', response.refreshToken);
           }
 
           set({
             user: response.user,
-            token: response.token,
+            token: response.accessToken,
             refreshToken: response.refreshToken,
             isAuthenticated: true,
             isLoading: false,
@@ -65,13 +65,13 @@ export const useAuthStore = create<AuthState>()(
 
           // Store tokens
           if (typeof window !== 'undefined') {
-            localStorage.setItem('auth_token', response.token);
+            localStorage.setItem('auth_token', response.accessToken);
             localStorage.setItem('refresh_token', response.refreshToken);
           }
 
           set({
             user: response.user,
-            token: response.token,
+            token: response.accessToken,
             refreshToken: response.refreshToken,
             isAuthenticated: true,
             isLoading: false,

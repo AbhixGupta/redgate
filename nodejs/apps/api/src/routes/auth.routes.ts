@@ -74,7 +74,10 @@ export async function authRoutes(fastify: FastifyInstance) {
     },
     handler: async (request, reply) => {
       try {
-        const user = await authService.login(request.body as any);
+        const body = request.body as any;
+        fastify.log.info({ username: body.username, hasPassword: !!body.password, passwordLength: body.password?.length }, 'Login attempt');
+
+        const user = await authService.login(body);
 
         // Create JWT tokens
         const payload = authService.createJWTPayload(user);
@@ -85,6 +88,7 @@ export async function authRoutes(fastify: FastifyInstance) {
           expiresIn: JWT_CONFIG.refreshExpiresIn,
         });
 
+        fastify.log.info({ username: body.username }, 'Login successful');
         reply.send({
           message: 'Login successful',
           user,
@@ -92,6 +96,7 @@ export async function authRoutes(fastify: FastifyInstance) {
           refreshToken,
         });
       } catch (error: any) {
+        fastify.log.error({ error: error.message, username: (request.body as any)?.username }, 'Login failed');
         if (error.message === 'Invalid credentials') {
           reply.code(401).send({
             error: 'Unauthorized',

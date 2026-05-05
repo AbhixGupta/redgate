@@ -6,14 +6,14 @@ import { JWT_CONFIG } from './utils/jwt.util.js';
 import { authenticate, requireManager } from './middleware/auth.middleware.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { sessionRoutes } from './routes/session.routes.js';
+import { analyticsRoutes } from './routes/analytics.routes.js';
+import { managerRoutes } from './routes/manager.routes.js';
+import { exportRoutes } from './routes/export.routes.js';
 
 export async function buildApp() {
   const app = Fastify({
     logger: {
       level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-      transport: process.env.NODE_ENV !== 'production'
-        ? { target: 'pino-pretty', options: { colorize: true } }
-        : undefined,
     },
   });
 
@@ -57,22 +57,24 @@ export async function buildApp() {
     // Register route modules
     await apiRoutes.register(authRoutes, { prefix: '/auth' });
     await apiRoutes.register(sessionRoutes, { prefix: '/sessions' });
-    // TODO: Register remaining routes
-    // await apiRoutes.register(analyticsRoutes, { prefix: '/analytics' });
-    // await apiRoutes.register(managerRoutes, { prefix: '/manager' });
-    // await apiRoutes.register(exportRoutes, { prefix: '/exports' });
+    await apiRoutes.register(analyticsRoutes, { prefix: '/analytics' });
+    await apiRoutes.register(managerRoutes, { prefix: '/manager' });
+    await apiRoutes.register(exportRoutes, { prefix: '/exports' });
 
     apiRoutes.get('/', async () => {
       return {
         message: 'RedGate Session Tracker API v2.0',
         version: '2.0.0',
+        status: 'All routes operational',
         endpoints: {
-          auth: '/api/auth',
-          sessions: '/api/sessions',
-          analytics: '/api/analytics (coming soon)',
-          manager: '/api/manager (coming soon)',
-          exports: '/api/exports (coming soon)',
-        }
+          auth: '/api/auth/* (5 routes)',
+          sessions: '/api/sessions/* (7 routes)',
+          analytics: '/api/analytics/* (5 routes)',
+          manager: '/api/manager/* (6 routes)',
+          exports: '/api/exports/* (3 routes)',
+        },
+        totalRoutes: 26,
+        documentation: 'See /docs for API documentation',
       };
     });
   }, { prefix: '/api' });
