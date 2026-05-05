@@ -54,16 +54,19 @@ export default function RegisterPage() {
   const displayError = error || validationError;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-indigo-50 to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cream-100 via-cream-200 to-gold-100 dark:from-charcoal-900 dark:via-charcoal-900 dark:to-charcoal-800 px-4 py-8">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden">
+        <div className="bg-white dark:bg-charcoal-800 rounded-3xl shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-8 py-10 text-center">
-            <h1 className="text-3xl font-bold text-white mb-2">
+          <div className="bg-gradient-to-br from-gold-400 to-gold-600 px-8 py-12 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <span className="text-charcoal-900 font-bold text-2xl">R</span>
+            </div>
+            <h1 className="text-3xl font-bold text-charcoal-900 mb-2">
               Create Account
             </h1>
-            <p className="text-purple-100 text-sm">
+            <p className="text-charcoal-800 text-sm">
               Join the RedGate team
             </p>
           </div>
@@ -72,7 +75,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="px-8 py-8 space-y-5">
             {/* Error Message */}
             {displayError && (
-              <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3">
+              <div className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-2xl px-4 py-3 shadow-soft">
                 <p className="text-sm text-red-700 dark:text-red-400">
                   {displayError}
                 </p>
@@ -83,7 +86,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="username"
-                className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
               >
                 Username
               </label>
@@ -95,7 +98,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
                 autoComplete="username"
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:border-purple-500 dark:focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
                 placeholder="Choose a username"
               />
             </div>
@@ -104,7 +107,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="email"
-                className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
               >
                 Email
               </label>
@@ -116,7 +119,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
                 autoComplete="email"
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:border-purple-500 dark:focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
                 placeholder="your.email@company.com"
               />
             </div>
@@ -125,7 +128,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="name"
-                className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
               >
                 Full Name
               </label>
@@ -137,7 +140,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
                 autoComplete="name"
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:border-purple-500 dark:focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
                 placeholder="Your full name"
               />
             </div>
@@ -146,9 +149,9 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="team"
-                className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
               >
-                Team <span className="text-gray-400 font-normal">(optional)</span>
+                Team <span className="text-charcoal-400 dark:text-cream-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
@@ -156,7 +159,7 @@ export default function RegisterPage() {
                 name="team"
                 value={formData.team}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:border-purple-500 dark:focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
                 placeholder="Engineering, Support, etc."
               />
             </div>
@@ -165,7 +168,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="password"
-                className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
               >
                 Password
               </label>
@@ -177,7 +180,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
                 autoComplete="new-password"
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:border-purple-500 dark:focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
                 placeholder="At least 6 characters"
               />
             </div>
@@ -186,7 +189,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
               >
                 Confirm Password
               </label>
@@ -198,7 +201,7 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
                 autoComplete="new-password"
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:border-purple-500 dark:focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
                 placeholder="Confirm your password"
               />
             </div>
@@ -207,7 +210,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 disabled:cursor-not-allowed"
+              className="w-full bg-charcoal-800 hover:bg-charcoal-900 disabled:bg-charcoal-400 dark:bg-charcoal-700 dark:hover:bg-charcoal-600 dark:disabled:bg-charcoal-500 text-white font-bold py-4 px-6 rounded-2xl shadow-card hover:shadow-card-hover transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -240,11 +243,11 @@ export default function RegisterPage() {
 
             {/* Login Link */}
             <div className="text-center pt-4">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-charcoal-600 dark:text-cream-400">
                 Already have an account?{' '}
                 <Link
                   href="/login"
-                  className="font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
+                  className="font-bold text-gold-600 dark:text-gold-400 hover:text-gold-700 dark:hover:text-gold-300 transition-colors"
                 >
                   Sign in here
                 </Link>
@@ -255,7 +258,7 @@ export default function RegisterPage() {
 
         {/* Footer */}
         <div className="text-center mt-8">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-charcoal-600 dark:text-cream-400 font-medium">
             RedGate Session Tracker v2.0
           </p>
         </div>

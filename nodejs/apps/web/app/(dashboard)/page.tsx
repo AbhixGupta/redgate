@@ -94,8 +94,8 @@ export default function DashboardPage() {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-3">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto" />
-          <p className="text-gray-600 dark:text-gray-400">Loading dashboard...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold-500 mx-auto" />
+          <p className="text-charcoal-600 dark:text-cream-300">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -104,9 +104,9 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl p-6 text-white shadow-xl">
-        <h1 className="text-2xl font-bold mb-2">Welcome back, {user?.name}! 👋</h1>
-        <p className="text-purple-100">
+      <div className="bg-gradient-to-br from-gold-400 to-gold-600 rounded-3xl p-8 text-charcoal-900 shadow-card">
+        <h1 className="text-3xl font-bold mb-2">Welcome back, {user?.name}!</h1>
+        <p className="text-charcoal-800">
           {activeSession
             ? 'You have an active session running'
             : 'Start tracking your support sessions'}
@@ -115,7 +115,7 @@ export default function DashboardPage() {
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3 flex items-start gap-3">
+        <div className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-2xl px-5 py-4 flex items-start gap-3 shadow-soft">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
           <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
@@ -123,14 +123,14 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Active Session */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+        <div className="bg-white dark:bg-charcoal-800 rounded-3xl shadow-card p-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-5 h-5 text-purple-600" />
+            <h2 className="text-xl font-bold text-charcoal-900 dark:text-cream-50 flex items-center gap-2">
+              <Clock className="w-6 h-6 text-gold-500" />
               Active Session
             </h2>
             {activeSession && (
-              <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-400 text-sm font-medium">
+              <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-400 text-sm font-semibold shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 animate-pulse" />
                 Live
               </span>
@@ -138,41 +138,41 @@ export default function DashboardPage() {
           </div>
 
           {activeSession ? (
-            <div className="space-y-4">
-              <div className="space-y-3">
+            <div className="space-y-5">
+              <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Case Number</p>
-                  <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                  <p className="text-sm font-medium text-charcoal-500 dark:text-cream-400 mb-1">Case Number</p>
+                  <p className="text-xl font-bold text-charcoal-900 dark:text-cream-50">
                     {activeSession.caseNumber}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Account</p>
-                  <p className="text-gray-900 dark:text-white">{activeSession.accountName}</p>
+                  <p className="text-sm font-medium text-charcoal-500 dark:text-cream-400 mb-1">Account</p>
+                  <p className="text-lg text-charcoal-900 dark:text-cream-50">{activeSession.accountName}</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex gap-4">
                   <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Severity</p>
-                    <span className={`inline-block px-3 py-1 rounded-lg text-sm font-medium ${getSeverityColor(activeSession.severity)}`}>
+                    <p className="text-sm font-medium text-charcoal-500 dark:text-cream-400 mb-1">Severity</p>
+                    <span className={`inline-block px-4 py-2 rounded-xl text-sm font-semibold shadow-sm ${getSeverityColor(activeSession.severity)}`}>
                       {activeSession.severity}
                     </span>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Priority</p>
-                    <span className={`inline-block px-3 py-1 rounded-lg text-sm font-medium ${getPriorityColor(activeSession.priority)}`}>
+                    <p className="text-sm font-medium text-charcoal-500 dark:text-cream-400 mb-1">Priority</p>
+                    <span className={`inline-block px-4 py-2 rounded-xl text-sm font-semibold shadow-sm ${getPriorityColor(activeSession.priority)}`}>
                       {activeSession.priority}
                     </span>
                   </div>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Started</p>
-                  <p className="text-gray-900 dark:text-white">
+                  <p className="text-sm font-medium text-charcoal-500 dark:text-cream-400 mb-1">Started</p>
+                  <p className="text-charcoal-900 dark:text-cream-50">
                     {formatDateTime(activeSession.startTime)}
                   </p>
                 </div>
-                <div className="bg-purple-50 dark:bg-purple-950 rounded-xl p-4 text-center">
-                  <p className="text-sm text-purple-600 dark:text-purple-400 mb-1">Elapsed Time</p>
-                  <p className="text-3xl font-bold text-purple-700 dark:text-purple-300">
+                <div className="bg-gold-50 dark:bg-gold-900/20 rounded-2xl p-6 text-center shadow-soft">
+                  <p className="text-sm font-semibold text-gold-700 dark:text-gold-400 mb-2">Elapsed Time</p>
+                  <p className="text-4xl font-bold text-gold-600 dark:text-gold-300">
                     {elapsedTime}
                   </p>
                 </div>
@@ -181,29 +181,29 @@ export default function DashboardPage() {
               <button
                 onClick={handleEndSession}
                 disabled={isEnding}
-                className="w-full bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 flex items-center justify-center gap-2"
+                className="w-full bg-red-600 hover:bg-red-700 disabled:bg-charcoal-400 text-white font-bold py-4 px-6 rounded-2xl shadow-card hover:shadow-card-hover transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 flex items-center justify-center gap-2"
               >
                 <Square className="w-5 h-5" />
                 {isEnding ? 'Ending Session...' : 'End Session'}
               </button>
             </div>
           ) : (
-            <p className="text-gray-500 dark:text-gray-400 text-center py-8">
+            <p className="text-charcoal-500 dark:text-cream-400 text-center py-12">
               No active session. Start one using the form →
             </p>
           )}
         </div>
 
         {/* Start Session Form */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-6">
-            <Play className="w-5 h-5 text-purple-600" />
+        <div className="bg-white dark:bg-charcoal-800 rounded-3xl shadow-card p-8">
+          <h2 className="text-xl font-bold text-charcoal-900 dark:text-cream-50 flex items-center gap-2 mb-6">
+            <Play className="w-6 h-6 text-gold-500" />
             Start New Session
           </h2>
 
-          <form onSubmit={handleStartSession} className="space-y-4">
+          <form onSubmit={handleStartSession} className="space-y-5">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-bold text-charcoal-700 dark:text-cream-300 mb-2">
                 Case Number *
               </label>
               <input
@@ -211,13 +211,13 @@ export default function DashboardPage() {
                 value={formData.caseNumber}
                 onChange={(e) => setFormData({ ...formData, caseNumber: e.target.value })}
                 required
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all"
                 placeholder="e.g., CASE-12345"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-bold text-charcoal-700 dark:text-cream-300 mb-2">
                 Account Name *
               </label>
               <input
@@ -225,19 +225,19 @@ export default function DashboardPage() {
                 value={formData.accountName}
                 onChange={(e) => setFormData({ ...formData, accountName: e.target.value })}
                 required
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all"
                 placeholder="e.g., Acme Corp"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-bold text-charcoal-700 dark:text-cream-300 mb-2">
                 Severity
               </label>
               <select
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value as any })}
-                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all"
               >
                 <option value="Sev 1">Sev 1</option>
                 <option value="Sev 2">Sev 2</option>
@@ -249,7 +249,7 @@ export default function DashboardPage() {
             <button
               type="submit"
               disabled={isStarting || !!activeSession}
-              className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 flex items-center justify-center gap-2"
+              className="w-full bg-charcoal-800 hover:bg-charcoal-900 disabled:bg-charcoal-400 dark:bg-charcoal-700 dark:hover:bg-charcoal-600 dark:disabled:bg-charcoal-500 text-white font-bold py-4 px-6 rounded-2xl shadow-card hover:shadow-card-hover transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 flex items-center justify-center gap-2"
             >
               <Play className="w-5 h-5" />
               {isStarting ? 'Starting...' : activeSession ? 'Session Already Active' : 'Start Session'}
@@ -259,9 +259,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Recent Sessions */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-6">
-          <TrendingUp className="w-5 h-5 text-purple-600" />
+      <div className="bg-white dark:bg-charcoal-800 rounded-3xl shadow-card p-8">
+        <h2 className="text-xl font-bold text-charcoal-900 dark:text-cream-50 flex items-center gap-2 mb-6">
+          <TrendingUp className="w-6 h-6 text-gold-500" />
           Recent Completed Sessions
         </h2>
 
@@ -269,20 +269,20 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-700">
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                <tr className="border-b-2 border-cream-200 dark:border-charcoal-700">
+                  <th className="text-left py-4 px-4 text-sm font-bold text-charcoal-700 dark:text-cream-300">
                     Case
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                  <th className="text-left py-4 px-4 text-sm font-bold text-charcoal-700 dark:text-cream-300">
                     Account
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                  <th className="text-left py-4 px-4 text-sm font-bold text-charcoal-700 dark:text-cream-300">
                     Severity
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                  <th className="text-left py-4 px-4 text-sm font-bold text-charcoal-700 dark:text-cream-300">
                     Started
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                  <th className="text-left py-4 px-4 text-sm font-bold text-charcoal-700 dark:text-cream-300">
                     Duration
                   </th>
                 </tr>
@@ -291,23 +291,23 @@ export default function DashboardPage() {
                 {recentSessions.map((session) => (
                   <tr
                     key={session.id}
-                    className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                    className="border-b border-cream-100 dark:border-charcoal-700 hover:bg-cream-50 dark:hover:bg-charcoal-700/50 transition-colors"
                   >
-                    <td className="py-3 px-4 text-sm font-medium text-gray-900 dark:text-white">
+                    <td className="py-4 px-4 text-sm font-semibold text-charcoal-900 dark:text-cream-50">
                       {session.caseNumber}
                     </td>
-                    <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
+                    <td className="py-4 px-4 text-sm text-charcoal-600 dark:text-cream-300">
                       {session.accountName}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className={`inline-block px-2 py-1 rounded-lg text-xs font-medium ${getSeverityColor(session.severity)}`}>
+                    <td className="py-4 px-4">
+                      <span className={`inline-block px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm ${getSeverityColor(session.severity)}`}>
                         {session.severity}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
+                    <td className="py-4 px-4 text-sm text-charcoal-600 dark:text-cream-300">
                       {formatDateTime(session.startTime)}
                     </td>
-                    <td className="py-3 px-4 text-sm font-medium text-gray-900 dark:text-white">
+                    <td className="py-4 px-4 text-sm font-semibold text-charcoal-900 dark:text-cream-50">
                       {formatDuration(session.duration)}
                     </td>
                   </tr>
@@ -316,7 +316,7 @@ export default function DashboardPage() {
             </table>
           </div>
         ) : (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-8">
+          <p className="text-charcoal-500 dark:text-cream-400 text-center py-12">
             No completed sessions yet. Start tracking to see your history!
           </p>
         )}
