@@ -13,7 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.lib.units import inch
-import pandas as pd
+# import pandas as pd  # Commented out for local testing (not used in code)
 import pytz
 
 app = Flask(__name__)
