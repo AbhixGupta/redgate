@@ -1,0 +1,323 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" font-family="'SF Mono','Fira Code','Cascadia Code',Consolas,monospace">
+<defs>
+  <style>
+    /* ── Base ── */
+    .bg { fill: #0d1117; }
+    .grid-line { stroke: #161b22; stroke-width: 0.5; }
+
+    /* ── Nodes ── */
+    .node-bg { fill: #161b22; rx: 12; ry: 12; }
+    .node-user { stroke: #58a6ff; stroke-width: 2; }
+    .node-manager { stroke: #f778ba; stroke-width: 2; }
+    .node-flask { stroke: #56d364; stroke-width: 2; }
+    .node-postgres { stroke: #3fb9d0; stroke-width: 2; }
+    .node-session { stroke: #ffc46b; stroke-width: 1.5; }
+    .node-export { stroke: #bc8cff; stroke-width: 1.5; }
+    .node-dashboard { stroke: #f0883e; stroke-width: 1.5; }
+
+    .label { fill: #e6edf3; font-size: 13px; font-weight: bold; }
+    .sublabel { fill: #8b949e; font-size: 10px; }
+    .badge { rx: 4; ry: 4; }
+
+    /* ── Connection lines ── */
+    .conn { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+    .conn-user { stroke: #58a6ff30; }
+    .conn-manager { stroke: #f778ba30; }
+    .conn-data { stroke: #3fb9d040; }
+    .conn-export { stroke: #bc8cff30; stroke-dasharray: 5 3; }
+
+    /* ── Animated flow lines ── */
+    .flow { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 8 32; }
+
+    .flow-user-flask { stroke: #58a6ff; animation: flow-down 3s linear infinite; }
+    .flow-flask-db { stroke: #3fb9d0; animation: flow-right 2.5s linear infinite; }
+    .flow-db-flask { stroke: #56d364; animation: flow-left 3s linear infinite; }
+    .flow-manager { stroke: #f778ba; animation: flow-down 3.5s linear infinite; }
+    .flow-export { stroke: #bc8cff; animation: flow-export-anim 4s linear infinite; }
+
+    /* ── Pulse animations on nodes ── */
+    .pulse-user { animation: pulse-blue 3s ease-in-out infinite; }
+    .pulse-manager { animation: pulse-pink 3.5s ease-in-out infinite; }
+    .pulse-flask { animation: pulse-green 2.8s ease-in-out infinite; }
+    .pulse-postgres { animation: pulse-cyan 3.2s ease-in-out infinite; }
+
+    /* ── Status dots ── */
+    .dot-online { fill: #56d364; animation: blink 2s ease-in-out infinite; }
+    .dot-active { fill: #ffc46b; animation: blink 2.5s ease-in-out infinite; }
+
+    /* ── Keyframes ── */
+    @keyframes flow-down {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 40; }
+    }
+    @keyframes flow-right {
+      from { stroke-dashoffset: 40; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flow-left {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 40; }
+    }
+    @keyframes flow-export-anim {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 40; }
+    }
+
+    @keyframes pulse-blue {
+      0%, 100% { stroke: #58a6ff; filter: drop-shadow(0 0 4px #58a6ff40); }
+      50% { stroke: #79c0ff; filter: drop-shadow(0 0 10px #58a6ff80); }
+    }
+    @keyframes pulse-pink {
+      0%, 100% { stroke: #f778ba; filter: drop-shadow(0 0 4px #f778ba40); }
+      50% { stroke: #ff9dd7; filter: drop-shadow(0 0 10px #f778ba80); }
+    }
+    @keyframes pulse-green {
+      0%, 100% { stroke: #56d364; filter: drop-shadow(0 0 4px #56d36440); }
+      50% { stroke: #7ee787; filter: drop-shadow(0 0 10px #56d36480); }
+    }
+    @keyframes pulse-cyan {
+      0%, 100% { stroke: #3fb9d0; filter: drop-shadow(0 0 4px #3fb9d040); }
+      50% { stroke: #56d4e8; filter: drop-shadow(0 0 10px #3fb9d080); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .floating-label {
+      font-size: 9px;
+      font-weight: bold;
+      opacity: 0.7;
+    }
+  </style>
+</defs>
+
+<!-- Background -->
+<rect class="bg" width="1000" height="700"/>
+
+<!-- Grid -->
+<g opacity="0.3">
+  <line class="grid-line" x1="0" y1="100" x2="1000" y2="100"/>
+  <line class="grid-line" x1="0" y1="200" x2="1000" y2="200"/>
+  <line class="grid-line" x1="0" y1="300" x2="1000" y2="300"/>
+  <line class="grid-line" x1="0" y1="400" x2="1000" y2="400"/>
+  <line class="grid-line" x1="0" y1="500" x2="1000" y2="500"/>
+  <line class="grid-line" x1="0" y1="600" x2="1000" y2="600"/>
+  <line class="grid-line" x1="150" y1="0" x2="150" y2="700"/>
+  <line class="grid-line" x1="300" y1="0" x2="300" y2="700"/>
+  <line class="grid-line" x1="450" y1="0" x2="450" y2="700"/>
+  <line class="grid-line" x1="600" y1="0" x2="600" y2="700"/>
+  <line class="grid-line" x1="750" y1="0" x2="750" y2="700"/>
+  <line class="grid-line" x1="850" y1="0" x2="850" y2="700"/>
+</g>
+
+<!-- Title -->
+<text x="500" y="40" text-anchor="middle" fill="#58a6ff" font-size="18" font-weight="bold" letter-spacing="1.2">Session Tracker System</text>
+<text x="500" y="60" text-anchor="middle" fill="#8b949e" font-size="11">Application Architecture &amp; Data Flow</text>
+
+<!-- ══════════ CONNECTION LINES (static base) ══════════ -->
+
+<!-- User -> Flask -->
+<line class="conn conn-user" x1="180" y1="180" x2="180" y2="280"/>
+<!-- Manager -> Flask -->
+<line class="conn conn-manager" x1="820" y1="180" x2="500" y2="280"/>
+<!-- Flask <-> PostgreSQL -->
+<line class="conn conn-data" x1="330" y1="360" x2="670" y2="360"/>
+<!-- Flask -> Session Operations -->
+<line class="conn conn-user" x1="180" y1="390" x2="180" y2="530"/>
+<!-- Flask -> Export -->
+<line class="conn conn-export" x1="500" y1="420" x2="820" y2="520"/>
+
+<!-- ══════════ ANIMATED FLOW LINES ══════════ -->
+
+<!-- User -> Flask -->
+<line class="flow flow-user-flask" x1="180" y1="180" x2="180" y2="280"/>
+<!-- Manager -> Flask -->
+<line class="flow flow-manager" x1="820" y1="180" x2="500" y2="280"/>
+<!-- Flask -> PostgreSQL -->
+<line class="flow flow-flask-db" x1="330" y1="358" x2="670" y2="358"/>
+<!-- PostgreSQL -> Flask -->
+<line class="flow flow-db-flask" x1="670" y1="362" x2="330" y2="362"/>
+<!-- Flask -> Export -->
+<line class="flow flow-export" x1="500" y1="420" x2="820" y2="520"/>
+
+<!-- ══════════ USER NODE ══════════ -->
+<g>
+  <rect class="node-bg node-user pulse-user" x="80" y="100" width="200" height="80" rx="12"/>
+  <text class="label" x="180" y="135" text-anchor="middle" fill="#58a6ff">👤 Users</text>
+  <text class="sublabel" x="180" y="152" text-anchor="middle">Support Engineers</text>
+
+  <!-- Features -->
+  <rect x="95" y="160" width="80" height="14" rx="3" fill="#58a6ff15" stroke="#58a6ff40" stroke-width="0.5"/>
+  <text x="135" y="171" text-anchor="middle" fill="#58a6ff" font-size="8">Start Session</text>
+
+  <rect x="185" y="160" width="80" height="14" rx="3" fill="#58a6ff15" stroke="#58a6ff40" stroke-width="0.5"/>
+  <text x="225" y="171" text-anchor="middle" fill="#58a6ff" font-size="8">Track Time</text>
+
+  <circle class="dot-online" cx="270" cy="110" r="3"/>
+</g>
+
+<!-- ══════════ MANAGER NODE ══════════ -->
+<g>
+  <rect class="node-bg node-manager pulse-manager" x="720" y="100" width="200" height="80" rx="12"/>
+  <text class="label" x="820" y="135" text-anchor="middle" fill="#f778ba">👔 Managers</text>
+  <text class="sublabel" x="820" y="152" text-anchor="middle">Team Leads</text>
+
+  <!-- Features -->
+  <rect x="735" y="160" width="75" height="14" rx="3" fill="#f778ba15" stroke="#f778ba40" stroke-width="0.5"/>
+  <text x="772" y="171" text-anchor="middle" fill="#f778ba" font-size="8">Dashboard</text>
+
+  <rect x="820" y="160" width="85" height="14" rx="3" fill="#f778ba15" stroke="#f778ba40" stroke-width="0.5"/>
+  <text x="862" y="171" text-anchor="middle" fill="#f778ba" font-size="8">Analytics</text>
+
+  <circle class="dot-online" cx="910" cy="110" r="3"/>
+</g>
+
+<!-- ══════════ FLASK APP NODE ══════════ -->
+<g>
+  <rect class="node-bg node-flask pulse-flask" x="80" y="280" width="840" height="140" rx="12"/>
+  <text class="label" x="500" y="315" text-anchor="middle" fill="#56d364">🐍 Flask Application Server</text>
+  <text class="sublabel" x="500" y="332" text-anchor="middle">Python 3.11 + Jinja2 Templates</text>
+
+  <!-- Routes -->
+  <g>
+    <rect x="100" y="345" width="70" height="18" rx="4" fill="#56d36420" stroke="#56d36460" stroke-width="0.7"/>
+    <text x="135" y="358" text-anchor="middle" fill="#56d364" font-size="9">/login</text>
+
+    <rect x="180" y="345" width="80" height="18" rx="4" fill="#56d36420" stroke="#56d36460" stroke-width="0.7"/>
+    <text x="220" y="358" text-anchor="middle" fill="#56d364" font-size="9">/dashboard</text>
+
+    <rect x="270" y="345" width="75" height="18" rx="4" fill="#56d36420" stroke="#56d36460" stroke-width="0.7"/>
+    <text x="307" y="358" text-anchor="middle" fill="#56d364" font-size="9">/sessions</text>
+
+    <rect x="355" y="345" width="100" height="18" rx="4" fill="#ffc46b20" stroke="#ffc46b60" stroke-width="0.7"/>
+    <text x="405" y="358" text-anchor="middle" fill="#ffc46b" font-size="9">/start_session</text>
+
+    <rect x="465" y="345" width="95" height="18" rx="4" fill="#f0883e20" stroke="#f0883e60" stroke-width="0.7"/>
+    <text x="512" y="358" text-anchor="middle" fill="#f0883e" font-size="9">/end_session</text>
+
+    <rect x="570" y="345" width="120" height="18" rx="4" fill="#f778ba20" stroke="#f778ba60" stroke-width="0.7"/>
+    <text x="630" y="358" text-anchor="middle" fill="#f778ba" font-size="9">/manager_dashboard</text>
+
+    <rect x="700" y="345" width="100" height="18" rx="4" fill="#bc8cff20" stroke="#bc8cff60" stroke-width="0.7"/>
+    <text x="750" y="358" text-anchor="middle" fill="#bc8cff" font-size="9">/export_reports</text>
+
+    <rect x="810" y="345" width="90" height="18" rx="4" fill="#58a6ff20" stroke="#58a6ff60" stroke-width="0.7"/>
+    <text x="855" y="358" text-anchor="middle" fill="#58a6ff" font-size="9">/toggle_priority</text>
+  </g>
+
+  <!-- Features -->
+  <g transform="translate(0, 40)">
+    <rect x="120" y="350" width="120" height="16" rx="4" fill="#56d36415" stroke="#56d36450" stroke-width="0.6"/>
+    <text x="180" y="362" text-anchor="middle" fill="#56d364" font-size="9">Session Management</text>
+
+    <rect x="250" y="350" width="110" height="16" rx="4" fill="#ffc46b15" stroke="#ffc46b50" stroke-width="0.6"/>
+    <text x="305" y="362" text-anchor="middle" fill="#ffc46b" font-size="9">Role-Based Auth</text>
+
+    <rect x="370" y="350" width="100" height="16" rx="4" fill="#3fb9d015" stroke="#3fb9d050" stroke-width="0.6"/>
+    <text x="420" y="362" text-anchor="middle" fill="#3fb9d0" font-size="9">IST Timezone</text>
+
+    <rect x="480" y="350" width="120" height="16" rx="4" fill="#f778ba15" stroke="#f778ba50" stroke-width="0.6"/>
+    <text x="540" y="362" text-anchor="middle" fill="#f778ba" font-size="9">Real-time Updates</text>
+
+    <rect x="610" y="350" width="110" height="16" rx="4" fill="#bc8cff15" stroke="#bc8cff50" stroke-width="0.6"/>
+    <text x="665" y="362" text-anchor="middle" fill="#bc8cff" font-size="9">Export CSV/Excel</text>
+
+    <rect x="730" y="350" width="150" height="16" rx="4" fill="#f0883e15" stroke="#f0883e50" stroke-width="0.6"/>
+    <text x="805" y="362" text-anchor="middle" fill="#f0883e" font-size="9">Clickable Severity Badges</text>
+  </g>
+
+  <circle class="dot-active" cx="910" cy="290" r="4"/>
+</g>
+
+<!-- ══════════ POSTGRESQL NODE ══════════ -->
+<g>
+  <rect class="node-bg node-postgres pulse-postgres" x="670" y="280" width="250" height="140" rx="12"/>
+  <text class="label" x="795" y="315" text-anchor="middle" fill="#3fb9d0">🐘 PostgreSQL</text>
+  <text class="sublabel" x="795" y="332" text-anchor="middle">Database Server</text>
+
+  <!-- Tables -->
+  <g>
+    <rect x="690" y="345" width="70" height="18" rx="4" fill="#3fb9d020" stroke="#3fb9d060" stroke-width="0.7"/>
+    <text x="725" y="358" text-anchor="middle" fill="#3fb9d0" font-size="9">users</text>
+
+    <rect x="770" y="345" width="80" height="18" rx="4" fill="#3fb9d020" stroke="#3fb9d060" stroke-width="0.7"/>
+    <text x="810" y="358" text-anchor="middle" fill="#3fb9d0" font-size="9">sessions</text>
+  </g>
+
+  <!-- Stats -->
+  <g transform="translate(0, 40)">
+    <text x="720" y="350" fill="#8b949e" font-size="9">Persistent Storage</text>
+    <text x="720" y="365" fill="#8b949e" font-size="9">5 GB Volume (PVC)</text>
+    <text x="720" y="380" fill="#8b949e" font-size="9">Auto-backup Ready</text>
+  </g>
+
+  <circle class="dot-online" cx="910" cy="290" r="3"/>
+</g>
+
+<!-- ══════════ SESSION OPERATIONS ══════════ -->
+<g>
+  <rect class="node-bg node-session" x="80" y="530" width="550" height="100" rx="12"/>
+  <text class="label" x="355" y="560" text-anchor="middle" fill="#ffc46b">📝 Session Operations</text>
+  <text class="sublabel" x="355" y="577" text-anchor="middle">Real-time Session Tracking</text>
+
+  <!-- Operations -->
+  <g>
+    <rect x="100" y="590" width="100" height="16" rx="4" fill="#56d36420" stroke="#56d36460" stroke-width="0.6"/>
+    <text x="150" y="602" text-anchor="middle" fill="#56d364" font-size="9">Start Session</text>
+
+    <rect x="210" y="590" width="95" height="16" rx="4" fill="#f0883e20" stroke="#f0883e60" stroke-width="0.6"/>
+    <text x="257" y="602" text-anchor="middle" fill="#f0883e" font-size="9">End Session</text>
+
+    <rect x="315" y="590" width="105" height="16" rx="4" fill="#58a6ff20" stroke="#58a6ff60" stroke-width="0.6"/>
+    <text x="367" y="602" text-anchor="middle" fill="#58a6ff" font-size="9">Edit Summary</text>
+
+    <rect x="430" y="590" width="110" height="16" rx="4" fill="#ffc46b20" stroke="#ffc46b60" stroke-width="0.6"/>
+    <text x="485" y="602" text-anchor="middle" fill="#ffc46b" font-size="9">Change Severity</text>
+
+    <rect x="550" y="590" width="60" height="16" rx="4" fill="#e6522c20" stroke="#e6522c60" stroke-width="0.6"/>
+    <text x="580" y="602" text-anchor="middle" fill="#e6522c" font-size="9">Escalate</text>
+  </g>
+</g>
+
+<!-- ══════════ EXPORT & REPORTS ══════════ -->
+<g>
+  <rect class="node-bg node-export" x="720" y="520" width="200" height="100" rx="12"/>
+  <text class="label" x="820" y="550" text-anchor="middle" fill="#bc8cff">📊 Export &amp; Reports</text>
+  <text class="sublabel" x="820" y="567" text-anchor="middle">Manager Features</text>
+
+  <!-- Export types -->
+  <g>
+    <rect x="740" y="580" width="50" height="14" rx="3" fill="#bc8cff20" stroke="#bc8cff60" stroke-width="0.6"/>
+    <text x="765" y="591" text-anchor="middle" fill="#bc8cff" font-size="8">CSV</text>
+
+    <rect x="800" y="580" width="50" height="14" rx="3" fill="#bc8cff20" stroke="#bc8cff60" stroke-width="0.6"/>
+    <text x="825" y="591" text-anchor="middle" fill="#bc8cff" font-size="8">Excel</text>
+
+    <rect x="860" y="580" width="45" height="14" rx="3" fill="#bc8cff20" stroke="#bc8cff60" stroke-width="0.6"/>
+    <text x="882" y="591" text-anchor="middle" fill="#bc8cff" font-size="8">PDF</text>
+  </g>
+
+  <text x="820" y="605" text-anchor="middle" fill="#8b949e" font-size="8">Analytics Dashboard</text>
+</g>
+
+<!-- ══════════ PROTOCOL LABELS ══════════ -->
+<text x="210" y="230" text-anchor="middle" fill="#58a6ff" font-size="8" opacity="0.6">HTTP</text>
+<text x="650" y="240" text-anchor="middle" fill="#f778ba" font-size="8" opacity="0.6">HTTP</text>
+<text x="500" y="343" text-anchor="middle" fill="#3fb9d0" font-size="8" opacity="0.6">psycopg2</text>
+<text x="660" y="490" text-anchor="middle" fill="#bc8cff" font-size="8" opacity="0.6">pandas + openpyxl</text>
+
+<!-- ══════════ BOTTOM STATS ══════════ -->
+<rect x="200" y="650" width="600" height="32" rx="8" fill="#161b22" stroke="#30363d" stroke-width="0.5"/>
+<text x="280" y="672" text-anchor="middle" fill="#56d364" font-size="10" font-weight="bold">Flask 3.0</text>
+<text x="420" y="672" text-anchor="middle" fill="#3fb9d0" font-size="10" font-weight="bold">PostgreSQL 13</text>
+<text x="560" y="672" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">OpenShift Deploy</text>
+<text x="710" y="672" text-anchor="middle" fill="#ffc46b" font-size="10" font-weight="bold">Real-time Tracking</text>
+
+<!-- Separator dots -->
+<circle cx="350" cy="669" r="2" fill="#30363d"/>
+<circle cx="490" cy="669" r="2" fill="#30363d"/>
+<circle cx="635" cy="669" r="2" fill="#30363d"/>
+
+</svg>

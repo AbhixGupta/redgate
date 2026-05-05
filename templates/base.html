@@ -1,28 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Remote Session Tracker{% endblock %}</title>
+    <title>{% block title %}Session Tracker{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Theme Toggle Script (load early to prevent flash) -->
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}"></script>
 </head>
 <body>
     {% if session.user_id %}
     <nav>
         <div class="nav-container">
-            <h2>Session Tracker</h2>
+            <h2>📊 Session Tracker</h2>
             <div class="nav-links">
                 {% if session.user_role == 'manager' %}
                     <!-- Manager view - only team dashboard -->
-                    <a href="{{ url_for('manager_dashboard') }}" class="manager-link">Team Dashboard</a>
+                    <a href="{{ url_for('manager_dashboard') }}" class="manager-link">👔 Team Dashboard</a>
                 {% else %}
                     <!-- User view - personal dashboards -->
-                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                    <a href="{{ url_for('sessions') }}">All Sessions</a>
-                    <a href="{{ url_for('analytics') }}">Analytics</a>
+                    <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+                    <a href="{{ url_for('sessions') }}">📝 All Sessions</a>
+                    <a href="{{ url_for('analytics') }}">📈 Analytics</a>
                 {% endif %}
-                <span>Welcome, {{ session.user_name }}{% if session.user_role == 'manager' %} (Manager){% endif %}</span>
-                <a href="{{ url_for('logout') }}">Logout</a>
+                <span>👤 {{ session.user_name }}{% if session.user_role == 'manager' %} (Manager){% endif %}</span>
+                <button id="theme-toggle" class="theme-toggle" title="Toggle theme">🌙</button>
+                <a href="{{ url_for('logout') }}">🚪 Logout</a>
             </div>
         </div>
     </nav>
