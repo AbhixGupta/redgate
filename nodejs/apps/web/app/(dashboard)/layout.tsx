@@ -59,16 +59,16 @@ export default function DashboardLayout({
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
 
   return (
-    <div className="min-h-screen bg-cream-100 dark:bg-charcoal-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
       {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-50 w-72 bg-cream-50 dark:bg-charcoal-800 border-r border-cream-200 dark:border-charcoal-700 shadow-soft">
+      <aside className="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 shadow-soft">
         {/* Logo */}
-        <div className="h-20 flex items-center px-6 border-b border-cream-200 dark:border-charcoal-700">
+        <div className="h-20 flex items-center px-6 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-md">
-              <span className="text-charcoal-900 font-bold text-lg">R</span>
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-md">
+              <span className="text-white font-bold text-lg">R</span>
             </div>
-            <h1 className="text-xl font-bold text-charcoal-900 dark:text-cream-50">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">
               RedGate
             </h1>
           </div>
@@ -85,14 +85,17 @@ export default function DashboardLayout({
                 key={item.name}
                 href={item.href}
                 className={`
-                  flex items-center gap-3 px-5 py-3.5 rounded-2xl font-medium transition-all
+                  flex items-center gap-3 px-5 py-3.5 rounded-2xl font-medium transition-all relative
                   ${
                     isActive
-                      ? 'bg-charcoal-800 dark:bg-charcoal-700 text-cream-50 shadow-md'
-                      : 'text-charcoal-600 dark:text-cream-200 hover:bg-cream-200 dark:hover:bg-charcoal-700/50'
+                      ? 'bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50'
                   }
                 `}
               >
+                {isActive && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-teal-500 rounded-r-full" />
+                )}
                 <Icon className="w-5 h-5" />
                 <span>{item.name}</span>
               </Link>
@@ -101,18 +104,18 @@ export default function DashboardLayout({
         </nav>
 
         {/* User Menu */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-cream-200 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-800">
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
           {/* User Info */}
-          <div className="mb-3 px-5 py-4 rounded-2xl bg-white dark:bg-charcoal-700 shadow-soft">
-            <p className="text-sm font-semibold text-charcoal-900 dark:text-cream-50">
+          <div className="mb-3 px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-700 shadow-soft">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
               {user.name}
             </p>
-            <p className="text-xs text-charcoal-500 dark:text-cream-300">
+            <p className="text-xs text-slate-500 dark:text-slate-300">
               @{user.username}
               {user.role === 'manager' && ' • Manager'}
             </p>
             {user.team && (
-              <p className="text-xs text-charcoal-500 dark:text-cream-300 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-300 mt-1">
                 Team: {user.team}
               </p>
             )}
@@ -122,7 +125,7 @@ export default function DashboardLayout({
           <div className="flex gap-2">
             <button
               onClick={cycleTheme}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-cream-200 dark:bg-charcoal-700 hover:bg-cream-300 dark:hover:bg-charcoal-600 text-charcoal-700 dark:text-cream-200 transition-all shadow-sm"
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-all shadow-sm"
             >
               <ThemeIcon className="w-4 h-4" />
               <span className="text-sm capitalize">{theme}</span>
@@ -141,9 +144,9 @@ export default function DashboardLayout({
       {/* Main Content */}
       <div className="pl-72">
         {/* Header */}
-        <header className="h-20 bg-white dark:bg-charcoal-800 border-b border-cream-200 dark:border-charcoal-700 flex items-center justify-between px-8 shadow-soft">
+        <header className="h-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-8 shadow-soft">
           <div>
-            <h2 className="text-2xl font-bold text-charcoal-900 dark:text-cream-50">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
               {navigation.find((item) => {
                 if (item.href === '/') return pathname === '/';
                 return pathname.startsWith(item.href);
@@ -152,7 +155,7 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="text-sm text-charcoal-600 dark:text-cream-300 font-medium">
+            <div className="text-sm text-slate-600 dark:text-slate-300 font-medium">
               {new Date().toLocaleDateString('en-IN', {
                 weekday: 'long',
                 year: 'numeric',

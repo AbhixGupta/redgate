@@ -4,72 +4,72 @@
 
 @layer base {
   :root {
-    /* Warm cream background */
-    --background: 45 40% 96%;
-    --foreground: 30 10% 15%;
+    /* Clean light gray background */
+    --background: 214 32% 97%;
+    --foreground: 222 47% 11%;
 
-    /* Cream cards with soft shadows */
-    --card: 45 50% 98%;
-    --card-foreground: 30 10% 15%;
+    /* White cards with soft shadows */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
 
-    --popover: 45 50% 98%;
-    --popover-foreground: 30 10% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
 
-    /* Gold primary color */
-    --primary: 45 95% 67%;
-    --primary-foreground: 30 10% 15%;
+    /* Teal/green primary color */
+    --primary: 162 100% 43%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Warm secondary */
-    --secondary: 45 30% 92%;
-    --secondary-foreground: 30 10% 15%;
+    /* Cool secondary */
+    --secondary: 214 32% 95%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 45 25% 90%;
-    --muted-foreground: 30 10% 45%;
+    --muted: 214 32% 95%;
+    --muted-foreground: 215 16% 47%;
 
-    --accent: 45 95% 67%;
-    --accent-foreground: 30 10% 15%;
+    --accent: 162 100% 43%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 45 20% 88%;
-    --input: 45 30% 95%;
-    --ring: 45 95% 67%;
+    --border: 214 32% 91%;
+    --input: 214 32% 97%;
+    --ring: 162 100% 43%;
 
     --radius: 1rem;
   }
 
   .dark {
-    /* Dark charcoal background */
-    --background: 0 0% 12%;
-    --foreground: 45 20% 95%;
+    /* Dark slate background */
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
 
     /* Dark cards */
-    --card: 0 0% 18%;
-    --card-foreground: 45 20% 95%;
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 0 0% 18%;
-    --popover-foreground: 45 20% 95%;
+    --popover: 217 33% 17%;
+    --popover-foreground: 210 40% 98%;
 
-    /* Gold stays bright in dark mode */
-    --primary: 45 95% 67%;
-    --primary-foreground: 0 0% 12%;
+    /* Teal stays bright in dark mode */
+    --primary: 162 100% 43%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 22%;
-    --secondary-foreground: 45 20% 95%;
+    --secondary: 217 33% 20%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 0 0% 22%;
-    --muted-foreground: 45 10% 60%;
+    --muted: 217 33% 20%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 45 95% 67%;
-    --accent-foreground: 0 0% 12%;
+    --accent: 162 100% 43%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 50%;
-    --destructive-foreground: 45 20% 95%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 0 0% 25%;
-    --input: 0 0% 22%;
-    --ring: 45 95% 67%;
+    --border: 217 33% 25%;
+    --input: 217 33% 20%;
+    --ring: 162 100% 43%;
   }
 }
 

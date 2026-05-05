@@ -54,19 +54,19 @@ export default function RegisterPage() {
   const displayError = error || validationError;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cream-100 via-cream-200 to-gold-100 dark:from-charcoal-900 dark:via-charcoal-900 dark:to-charcoal-800 px-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-slate-100 to-teal-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 px-4 py-8">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="bg-white dark:bg-charcoal-800 rounded-3xl shadow-2xl overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
           {/* Header */}
-          <div className="bg-gradient-to-br from-gold-400 to-gold-600 px-8 py-12 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <span className="text-charcoal-900 font-bold text-2xl">R</span>
+          <div className="bg-white dark:bg-slate-800 px-8 py-12 text-center border-b border-slate-200 dark:border-slate-700">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-2xl">R</span>
             </div>
-            <h1 className="text-3xl font-bold text-charcoal-900 mb-2">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50 mb-2">
               Create Account
             </h1>
-            <p className="text-charcoal-800 text-sm">
+            <p className="text-slate-600 dark:text-slate-400 text-sm">
               Join the RedGate team
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="username"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Username
               </label>
@@ -107,7 +107,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="email"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Email
               </label>
@@ -128,7 +128,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="name"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Full Name
               </label>
@@ -149,7 +149,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="team"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Team <span className="text-charcoal-400 dark:text-cream-500 font-normal">(optional)</span>
               </label>
@@ -168,7 +168,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="password"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Password
               </label>
@@ -189,7 +189,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Confirm Password
               </label>

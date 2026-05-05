@@ -32,19 +32,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cream-100 via-cream-200 to-gold-100 dark:from-charcoal-900 dark:via-charcoal-900 dark:to-charcoal-800 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-slate-100 to-teal-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 px-4">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="bg-white dark:bg-charcoal-800 rounded-3xl shadow-2xl overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
           {/* Header */}
-          <div className="bg-gradient-to-br from-gold-400 to-gold-600 px-8 py-12 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <span className="text-charcoal-900 font-bold text-2xl">R</span>
+          <div className="bg-white dark:bg-slate-800 px-8 py-12 text-center border-b border-slate-200 dark:border-slate-700">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-2xl">R</span>
             </div>
-            <h1 className="text-3xl font-bold text-charcoal-900 mb-2">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50 mb-2">
               Welcome Back
             </h1>
-            <p className="text-charcoal-800 text-sm">
+            <p className="text-slate-600 dark:text-slate-400 text-sm">
               Sign in to RedGate Session Tracker
             </p>
           </div>
@@ -64,7 +64,7 @@ export default function LoginPage() {
             <div className="space-y-2">
               <label
                 htmlFor="username"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Username
               </label>
@@ -76,7 +76,7 @@ export default function LoginPage() {
                 onChange={handleChange}
                 required
                 autoComplete="username"
-                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-teal-500 dark:focus:border-teal-500 focus:ring-4 focus:ring-teal-500/20 outline-none transition-all duration-200"
                 placeholder="Enter your username"
               />
             </div>
@@ -85,7 +85,7 @@ export default function LoginPage() {
             <div className="space-y-2">
               <label
                 htmlFor="password"
-                className="block text-sm font-bold text-charcoal-700 dark:text-cream-300"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300"
               >
                 Password
               </label>
@@ -97,7 +97,7 @@ export default function LoginPage() {
                 onChange={handleChange}
                 required
                 autoComplete="current-password"
-                className="w-full px-5 py-3.5 rounded-2xl border-2 border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-100 placeholder-charcoal-400 dark:placeholder-charcoal-500 focus:border-gold-500 dark:focus:border-gold-500 focus:ring-4 focus:ring-gold-500/20 outline-none transition-all duration-200"
+                className="w-full px-5 py-3.5 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-teal-500 dark:focus:border-teal-500 focus:ring-4 focus:ring-teal-500/20 outline-none transition-all duration-200"
                 placeholder="Enter your password"
               />
             </div>
@@ -106,7 +106,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-charcoal-800 hover:bg-charcoal-900 disabled:bg-charcoal-400 dark:bg-charcoal-700 dark:hover:bg-charcoal-600 dark:disabled:bg-charcoal-500 text-white font-bold py-4 px-6 rounded-2xl shadow-card hover:shadow-card-hover transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 disabled:cursor-not-allowed"
+              className="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-slate-400 dark:bg-teal-600 dark:hover:bg-teal-700 dark:disabled:bg-slate-500 text-white font-bold py-4 px-6 rounded-2xl shadow-card hover:shadow-card-hover transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -139,11 +139,11 @@ export default function LoginPage() {
 
             {/* Register Link */}
             <div className="text-center pt-4">
-              <p className="text-sm text-charcoal-600 dark:text-cream-400">
+              <p className="text-sm text-slate-600 dark:text-slate-400">
                 Don&apos;t have an account?{' '}
                 <Link
                   href="/register"
-                  className="font-bold text-gold-600 dark:text-gold-400 hover:text-gold-700 dark:hover:text-gold-300 transition-colors"
+                  className="font-bold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors"
                 >
                   Create one now
                 </Link>
@@ -154,7 +154,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div className="text-center mt-8">
-          <p className="text-sm text-charcoal-600 dark:text-cream-400 font-medium">
+          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">
             RedGate Session Tracker v2.0
           </p>
         </div>
