@@ -506,12 +506,17 @@ document.addEventListener('keydown', function(e) {
 }
 
 .duration-badge {
-    background: rgba(99, 102, 241, 0.1);
-    color: var(--accent-primary);
+    background: rgba(99, 102, 241, 0.15);
+    color: #6366f1;
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .duration-badge {
+    background: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
 }
 
 /* Empty State */

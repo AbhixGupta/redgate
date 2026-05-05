@@ -92,8 +92,15 @@ body {
 input,
 select,
 textarea {
-    color: var(--text-primary) !important;
-    -webkit-text-fill-color: var(--text-primary) !important;
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    color: #f1f5f9 !important;
+    -webkit-text-fill-color: #f1f5f9 !important;
 }
 
 /* Placeholder text styling */
@@ -403,11 +410,19 @@ nav {
     padding: 0.875rem 1rem;
     border: 1px solid rgba(100, 116, 139, 0.2);
     border-radius: var(--radius-md);
-    background: var(--bg-secondary);
-    color: var(--text-primary);
+    background: #ffffff;
+    color: #1e293b !important;
     font-size: 0.95rem;
     transition: var(--transition-fast);
     font-family: inherit;
+}
+
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .form-group textarea {
+    background: #1e293b;
+    color: #f1f5f9 !important;
+    border-color: rgba(100, 116, 139, 0.3);
 }
 
 /* Fix for browser autofill - ensure text is always visible */
@@ -415,10 +430,19 @@ nav {
 .form-group input:-webkit-autofill:hover,
 .form-group input:-webkit-autofill:focus,
 .form-group input:-webkit-autofill:active {
-    -webkit-text-fill-color: var(--text-primary) !important;
-    -webkit-box-shadow: 0 0 0 1000px var(--bg-secondary) inset !important;
-    box-shadow: 0 0 0 1000px var(--bg-secondary) inset !important;
+    -webkit-text-fill-color: #1e293b !important;
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
     transition: background-color 5000s ease-in-out 0s;
+}
+
+[data-theme="dark"] .form-group input:-webkit-autofill,
+[data-theme="dark"] .form-group input:-webkit-autofill:hover,
+[data-theme="dark"] .form-group input:-webkit-autofill:focus,
+[data-theme="dark"] .form-group input:-webkit-autofill:active {
+    -webkit-text-fill-color: #f1f5f9 !important;
+    -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
+    box-shadow: 0 0 0 1000px #1e293b inset !important;
 }
 
 .form-group input:focus,
@@ -453,9 +477,13 @@ thead th {
     text-align: left;
     font-weight: 700;
     font-size: 0.85rem;
-    color: var(--text-primary);
+    color: #ffffff;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+}
+
+[data-theme="dark"] thead th {
+    color: #f1f5f9;
 }
 
 tbody tr {
@@ -469,8 +497,22 @@ tbody tr:hover {
 
 tbody td {
     padding: 1rem 1.5rem;
-    color: var(--text-secondary);
+    color: #334155 !important;
     font-size: 0.9rem;
+    font-weight: 500;
+}
+
+tbody td strong {
+    color: #1e293b !important;
+    font-weight: 700;
+}
+
+[data-theme="dark"] tbody td {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] tbody td strong {
+    color: #f1f5f9 !important;
 }
 
 /* ── Badges & Status ── */

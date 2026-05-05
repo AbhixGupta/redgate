@@ -1,0 +1,27 @@
+{
+  "name": "redgate-session-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Session Tracker - Node.js Modernization",
+  "scripts": {
+    "dev": "pnpm --filter @redgate/api dev & pnpm --filter @redgate/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "type-check": "pnpm -r type-check",
+    "clean": "pnpm -r clean && rm -rf node_modules"
+  },
+  "keywords": [
+    "session-tracker",
+    "fastify",
+    "nextjs",
+    "typescript"
+  ],
+  "author": "RedGate Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
