@@ -3,42 +3,235 @@
 {% block title %}Edit Session - Session Tracker{% endblock %}
 
 {% block content %}
-<div class="edit-session-container">
-    <h1>Edit Session Notes</h1>
-
-    <div class="session-details">
-        <h3>Session Details</h3>
-        <p><strong>Case Number:</strong> {{ session_data['case_number'] }}</p>
-        <p><strong>Account Name:</strong> {{ session_data['account_name'] }}</p>
-        <p><strong>Start Time:</strong> {{ session_data['start_time'] }}</p>
-        {% if session_data['end_time'] %}
-        <p><strong>End Time:</strong> {{ session_data['end_time'] }}</p>
-        <p><strong>Duration:</strong> {{ session_data['duration'] }} minutes</p>
-        {% else %}
-        <p><strong>Status:</strong> <span class="status-badge status-active">Active</span></p>
-        {% endif %}
-        <p><strong>Priority:</strong>
-            {% if session_data['priority'] == 'escalated' %}
-            <span class="priority-badge priority-escalated">🚨 ESCALATED</span>
-            {% else %}
-            <span class="priority-badge priority-normal">Normal</span>
-            {% endif %}
-        </p>
-        {% if session_data['updated_at'] %}
-        <p><strong>Last Updated:</strong> {{ session_data['updated_at'] }}</p>
-        {% endif %}
+<div class="edit-session-page">
+    <div class="page-header">
+        <h1>✏️ Edit Session Notes</h1>
+        <p class="text-muted">Update details for this support session</p>
     </div>
 
-    <form method="POST" action="{{ url_for('edit_session', session_id=session_data['id']) }}">
-        <div class="form-group">
-            <label for="notes">Notes:</label>
-            <textarea id="notes" name="notes" rows="6" placeholder="Add or update notes about this session...">{{ session_data['notes'] }}</textarea>
+    <div class="edit-session-card">
+        <div class="session-info-panel">
+            <h3>📋 Session Details</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Case Number</span>
+                    <span class="info-value">{{ session_data['case_number'] }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Account Name</span>
+                    <span class="info-value">{{ session_data['account_name'] }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Start Time</span>
+                    <span class="info-value">{{ session_data['start_time'] }}</span>
+                </div>
+
+                {% if session_data['end_time'] %}
+                <div class="info-item">
+                    <span class="info-label">End Time</span>
+                    <span class="info-value">{{ session_data['end_time'] }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ session_data['duration'] }} minutes</span>
+                </div>
+                {% else %}
+                <div class="info-item">
+                    <span class="info-label">Status</span>
+                    <span class="status-badge status-active">⏱️ Active</span>
+                </div>
+                {% endif %}
+
+                <div class="info-item">
+                    <span class="info-label">Priority</span>
+                    {% if session_data['priority'] == 'escalated' %}
+                    <span class="priority-badge priority-escalated">🚨 Escalated</span>
+                    {% else %}
+                    <span class="priority-badge priority-normal">✓ Normal</span>
+                    {% endif %}
+                </div>
+
+                {% if session_data['updated_at'] %}
+                <div class="info-item">
+                    <span class="info-label">Last Updated</span>
+                    <span class="info-value">{{ session_data['updated_at'] }}</span>
+                </div>
+                {% endif %}
+            </div>
         </div>
 
-        <div class="button-group">
-            <button type="submit" class="btn btn-primary">Save Changes</button>
-            <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
+        <form method="POST" action="{{ url_for('edit_session', session_id=session_data['id']) }}" class="edit-form">
+            <div class="form-section">
+                <label for="notes">📝 Session Notes</label>
+                <textarea id="notes" name="notes" rows="10" placeholder="Add or update notes about this session...">{{ session_data['notes'] }}</textarea>
+                <p class="form-hint">Document the issue, steps taken, and resolution details</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    💾 Save Changes
+                </button>
+                <a href="{{ url_for('sessions') }}" class="btn btn-secondary btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
+
+<style>
+.edit-session-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.edit-session-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-xl);
+    border: 1px solid rgba(100, 116, 139, 0.1);
+}
+
+.session-info-panel {
+    background: var(--gradient-card);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.session-info-panel h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.info-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.priority-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.priority-badge.priority-escalated {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+.priority-badge.priority-normal {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.form-section {
+    margin-bottom: 2rem;
+}
+
+.form-section label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+}
+
+.form-section textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid rgba(100, 116, 139, 0.2);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    resize: vertical;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    transition: var(--transition-fast);
+}
+
+.form-section textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-hint {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.btn-lg {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .edit-session-card {
+        padding: 1.5rem;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+
 {% endblock %}

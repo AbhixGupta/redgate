@@ -3,112 +3,149 @@
 {% block title %}All Sessions - Session Tracker{% endblock %}
 
 {% block content %}
-<h1>All Sessions</h1>
-
-<div class="filter-section">
-    <form method="GET" action="{{ url_for('sessions') }}">
-        <label for="date">Filter by Date:</label>
-        <input type="date" id="date" name="date" value="{{ filter_date }}">
-        <button type="submit" class="btn btn-primary">Filter</button>
-        <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Clear</a>
-    </form>
-
-    <div class="export-buttons">
-        <a href="{{ url_for('export_sessions_csv') }}" class="btn btn-success">📥 Export CSV</a>
-        <a href="{{ url_for('export_sessions_excel') }}" class="btn btn-success">📊 Export Excel</a>
+<div class="page-header-modern">
+    <div class="header-content">
+        <h1>📋 All Sessions</h1>
+        <p class="text-muted">View and manage all your support sessions</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('export_sessions_csv') }}" class="btn btn-success">
+            📥 Export CSV
+        </a>
+        <a href="{{ url_for('export_sessions_excel') }}" class="btn btn-success">
+            📊 Export Excel
+        </a>
     </div>
 </div>
 
+<div class="filter-card">
+    <form method="GET" action="{{ url_for('sessions') }}" class="filter-form-modern">
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="date">📅 Filter by Date</label>
+                <input type="date" id="date" name="date" value="{{ filter_date }}" class="modern-input">
+            </div>
+            <div class="filter-actions-inline">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
 {% if sessions %}
-<div class="table-wrapper">
-<table>
-    <thead>
-        <tr>
-            <th>Severity</th>
-            <th>Priority</th>
-            <th>Case Number</th>
-            <th>Account Name</th>
-            <th>Start Time (IST)</th>
-            <th>End Time (IST)</th>
-            <th>Duration</th>
-            <th>Status</th>
-            <th>Call Summary</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for sess in sessions %}
-        <tr class="{% if sess['status'] == 'active' %}active-row{% endif %} {% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
-            <td>
-                <button class="severity-badge severity-{{ (sess['severity'] or 'Sev 3')|replace(' ', '-') }} severity-clickable" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Click to change severity">
-                    {{ sess['severity'] or 'Sev 3' }}
-                </button>
-            </td>
-            <td>
-                <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
-                    <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Click to toggle priority">
-                        {% if sess['priority'] == 'escalated' %}
-                        🚨 Escalated
-                        {% else %}
-                        ✓ Normal
-                        {% endif %}
-                    </button>
-                </form>
-            </td>
-            <td>{{ sess['case_number'] }}</td>
-            <td>{{ sess['account_name'] }}</td>
-            <td>{{ sess['start_time'] }}</td>
-            <td>{{ sess['end_time'] or 'Ongoing' }}</td>
-            <td>{{ sess['duration'] or 'N/A' }} min</td>
-            <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
-            <td><small>{{ sess['call_summary'] or '-' }}</small></td>
-            <td>
-                <div class="action-buttons">
-                    <button class="btn-small btn-edit" onclick='editCallSummary({{ sess["id"] }}, {{ (sess["call_summary"] or "")|tojson }})' title="Edit Call Summary">✏️</button>
-                </div>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="sessions-section">
+    <div class="section-header">
+        <h2>Session History</h2>
+        <span class="session-count">{{ sessions|length }} session(s)</span>
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Priority</th>
+                    <th>Case Number</th>
+                    <th>Account Name</th>
+                    <th>Start Time (IST)</th>
+                    <th>End Time (IST)</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Call Summary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sess in sessions %}
+                <tr class="{% if sess['status'] == 'active' %}active-row{% endif %} {% if sess['priority'] == 'escalated' %}escalated-row{% endif %}">
+                    <td>
+                        <button class="severity-badge severity-{{ (sess['severity'] or 'Sev 3')|replace(' ', '-') }} severity-clickable" onclick="editSeverity({{ sess['id'] }}, '{{ sess['severity'] or 'Sev 3' }}')" title="Click to change severity">
+                            {{ sess['severity'] or 'Sev 3' }}
+                        </button>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('toggle_priority', session_id=sess['id']) }}" style="display:inline;">
+                            <button type="submit" class="priority-toggle-btn {% if sess['priority'] == 'escalated' %}priority-escalated{% else %}priority-normal{% endif %}" title="Toggle priority">
+                                {% if sess['priority'] == 'escalated' %}
+                                🚨 Escalated
+                                {% else %}
+                                ✓ Normal
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                    <td><strong>{{ sess['case_number'] }}</strong></td>
+                    <td>{{ sess['account_name'] }}</td>
+                    <td>{{ sess['start_time'] }}</td>
+                    <td>{{ sess['end_time'] or 'Ongoing' }}</td>
+                    <td><span class="duration-badge">{{ sess['duration'] or 'N/A' }} min</span></td>
+                    <td><span class="status-badge status-{{ sess['status'] }}">{{ sess['status'] }}</span></td>
+                    <td><div class="summary-preview">{{ sess['call_summary'] or '-' }}</div></td>
+                    <td>
+                        <button class="btn-icon-edit" onclick='editCallSummary({{ sess["id"] }}, {{ (sess["call_summary"] or "")|tojson }})' title="Edit Call Summary">
+                            ✏️ Edit
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% else %}
-<p>No sessions found.</p>
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No sessions found</h3>
+    <p>Try adjusting your filters or create a new session</p>
+    <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Clear Filters</a>
+</div>
 {% endif %}
 
-<!-- Modal for editing call summary -->
-<div id="editModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close" onclick="closeEditModal()">&times;</span>
-        <h3>Edit Call Summary</h3>
+<!-- Modern Modal for Editing Call Summary -->
+<div id="editModal" class="modern-modal" style="display:none;">
+    <div class="modal-overlay" onclick="closeEditModal()"></div>
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>✏️ Edit Call Summary</h3>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
         <form method="POST" id="editForm">
-            <textarea name="call_summary" id="editCallSummary" rows="5" style="width:100%;" placeholder="Update call summary..."></textarea>
-            <br><br>
-            <button type="submit" class="btn btn-primary">Save</button>
-            <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+            <div class="modal-body">
+                <textarea name="call_summary" id="editCallSummary" rows="8" placeholder="Update call summary..." class="modal-textarea"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+            </div>
         </form>
     </div>
 </div>
 
-<!-- Modal for editing severity -->
-<div id="severityModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close" onclick="closeSeverityModal()">&times;</span>
-        <h3>Change Severity</h3>
+<!-- Modern Modal for Editing Severity -->
+<div id="severityModal" class="modern-modal" style="display:none;">
+    <div class="modal-overlay" onclick="closeSeverityModal()"></div>
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>🎚️ Change Severity Level</h3>
+            <button class="modal-close" onclick="closeSeverityModal()">&times;</button>
+        </div>
         <form method="POST" id="severityForm">
-            <div class="form-group">
-                <label for="severity">Case Severity:</label>
-                <select id="severitySelect" name="severity" required style="width:100%; padding:8px;">
-                    <option value="FTS">🔥 FTS (First Time Setup)</option>
-                    <option value="Sev 1">🔴 Sev 1 (Critical)</option>
-                    <option value="Sev 2">🟠 Sev 2 (High)</option>
-                    <option value="Sev 3">🟡 Sev 3 (Medium)</option>
-                    <option value="Sev 4">🟢 Sev 4 (Low)</option>
-                </select>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="severitySelect">Select Severity Level</label>
+                    <select id="severitySelect" name="severity" required>
+                        <option value="FTS">🔥 FTS (First Time Setup)</option>
+                        <option value="Sev 1">🔴 Sev 1 (Critical)</option>
+                        <option value="Sev 2">🟠 Sev 2 (High)</option>
+                        <option value="Sev 3">🟡 Sev 3 (Medium)</option>
+                        <option value="Sev 4">🟢 Sev 4 (Low)</option>
+                    </select>
+                </div>
             </div>
-            <br>
-            <button type="submit" class="btn btn-primary">Save</button>
-            <button type="button" class="btn btn-secondary" onclick="closeSeverityModal()">Cancel</button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeSeverityModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">✓ Update Severity</button>
+            </div>
         </form>
     </div>
 </div>
@@ -117,7 +154,7 @@
 function editCallSummary(sessionId, currentSummary) {
     document.getElementById('editCallSummary').value = currentSummary;
     document.getElementById('editForm').action = '/session/edit_call_summary/' + sessionId;
-    document.getElementById('editModal').style.display = 'block';
+    document.getElementById('editModal').style.display = 'flex';
 }
 
 function closeEditModal() {
@@ -127,52 +164,299 @@ function closeEditModal() {
 function editSeverity(sessionId, currentSeverity) {
     document.getElementById('severitySelect').value = currentSeverity;
     document.getElementById('severityForm').action = '/session/edit_severity/' + sessionId;
-    document.getElementById('severityModal').style.display = 'block';
+    document.getElementById('severityModal').style.display = 'flex';
 }
 
 function closeSeverityModal() {
     document.getElementById('severityModal').style.display = 'none';
 }
+
+// Close modals on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeEditModal();
+        closeSeverityModal();
+    }
+});
 </script>
 
 <style>
-.modal {
+/* Page Header */
+.page-header-modern {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.header-content h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Filter Card */
+.filter-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(100, 116, 139, 0.1);
+}
+
+.filter-form-modern .filter-row {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-form-modern .form-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-actions-inline {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.modern-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid rgba(100, 116, 139, 0.2);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    transition: var(--transition-fast);
+}
+
+.modern-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Sessions Section */
+.sessions-section {
+    margin-top: 2rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.session-count {
+    background: var(--gradient-card);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+}
+
+.duration-badge {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.summary-preview {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.btn-icon-edit {
+    background: var(--gradient-card);
+    border: none;
+    color: var(--accent-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: var(--transition-fast);
+}
+
+.btn-icon-edit:hover {
+    background: var(--accent-primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 2px dashed rgba(100, 116, 139, 0.2);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+/* Modern Modals */
+.modern-modal {
     position: fixed;
-    z-index: 1000;
-    left: 0;
     top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.4);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s ease;
 }
-.modal-content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 50%;
-    border-radius: 5px;
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
 }
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
+
+.modal-card {
+    position: relative;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    width: 90%;
+    max-width: 600px;
+    box-shadow: var(--shadow-xl);
+    animation: slideUp 0.3s ease;
 }
-.close:hover {
-    color: black;
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
-.btn-severity {
-    background-color: #ff9800;
-    color: white;
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.modal-close {
+    background: none;
     border: none;
-    padding: 5px 10px;
+    font-size: 2rem;
+    color: var(--text-muted);
     cursor: pointer;
-    border-radius: 3px;
+    line-height: 1;
+    transition: var(--transition-fast);
 }
-.btn-severity:hover {
-    background-color: #e68900;
+
+.modal-close:hover {
+    color: var(--text-primary);
+    transform: rotate(90deg);
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.modal-textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid rgba(100, 116, 139, 0.2);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.modal-footer {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid rgba(100, 116, 139, 0.1);
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header-modern {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .filter-form-modern .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-actions-inline {
+        width: 100%;
+    }
+
+    .filter-actions-inline .btn {
+        flex: 1;
+    }
+
+    .modal-card {
+        width: 95%;
+        margin: 1rem;
+    }
 }
 </style>
+
 {% endblock %}

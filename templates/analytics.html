@@ -3,113 +3,520 @@
 {% block title %}Analytics - Session Tracker{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Performance Analytics</h1>
-    <div class="export-buttons">
-        <a href="{{ url_for('export_analytics_pdf') }}" class="btn btn-success">📄 Export PDF Report</a>
+<div class="page-header-analytics">
+    <div class="header-content">
+        <h1>📊 Performance Analytics</h1>
+        <p class="text-muted">Track your productivity and session insights</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('export_analytics_pdf') }}" class="btn btn-success">
+            📄 Export PDF Report
+        </a>
     </div>
 </div>
 
+<!-- Stats Grid -->
 <div class="analytics-grid">
-    <div class="analytics-card">
-        <h3>Today</h3>
-        <p class="stat-number">{{ today_sessions['count'] or 0 }}</p>
-        <p class="stat-label">Sessions</p>
-        <p class="stat-detail">Total Time: {{ today_sessions['total_duration'] or 0 }} min</p>
+    <div class="analytics-card card-today">
+        <div class="card-icon">📅</div>
+        <div class="card-content">
+            <h3>Today</h3>
+            <p class="stat-number">{{ today_sessions['count'] or 0 }}</p>
+            <p class="stat-label">Sessions</p>
+            <p class="stat-detail">⏱️ {{ today_sessions['total_duration'] or 0 }} min total</p>
+        </div>
     </div>
 
-    <div class="analytics-card">
-        <h3>This Week</h3>
-        <p class="stat-number">{{ week_sessions['count'] or 0 }}</p>
-        <p class="stat-label">Sessions</p>
-        <p class="stat-detail">Total Time: {{ week_sessions['total_duration'] or 0 }} min</p>
+    <div class="analytics-card card-week">
+        <div class="card-icon">📆</div>
+        <div class="card-content">
+            <h3>This Week</h3>
+            <p class="stat-number">{{ week_sessions['count'] or 0 }}</p>
+            <p class="stat-label">Sessions</p>
+            <p class="stat-detail">⏱️ {{ week_sessions['total_duration'] or 0 }} min total</p>
+        </div>
     </div>
 
-    <div class="analytics-card">
-        <h3>This Month</h3>
-        <p class="stat-number">{{ month_sessions['count'] or 0 }}</p>
-        <p class="stat-label">Sessions</p>
-        <p class="stat-detail">Total Time: {{ month_sessions['total_duration'] or 0 }} min</p>
+    <div class="analytics-card card-month">
+        <div class="card-icon">🗓️</div>
+        <div class="card-content">
+            <h3>This Month</h3>
+            <p class="stat-number">{{ month_sessions['count'] or 0 }}</p>
+            <p class="stat-label">Sessions</p>
+            <p class="stat-detail">⏱️ {{ month_sessions['total_duration'] or 0 }} min total</p>
+        </div>
     </div>
 
-    <div class="analytics-card">
-        <h3>Average Session</h3>
-        <p class="stat-number">{{ "%.1f"|format(avg_duration['avg_duration'] or 0) }}</p>
-        <p class="stat-label">Minutes</p>
+    <div class="analytics-card card-average">
+        <div class="card-icon">⚡</div>
+        <div class="card-content">
+            <h3>Average</h3>
+            <p class="stat-number">{{ "%.1f"|format(avg_duration['avg_duration'] or 0) }}</p>
+            <p class="stat-label">Minutes per Session</p>
+            <p class="stat-detail">📈 Efficiency metric</p>
+        </div>
     </div>
 </div>
 
+<!-- Top Accounts Section -->
 <div class="analytics-section">
-    <h2>Top Accounts by Time Spent</h2>
+    <div class="section-header">
+        <h2>🏆 Top Accounts by Time Spent</h2>
+        <span class="badge-info">{{ top_accounts|length if top_accounts else 0 }} accounts</span>
+    </div>
     {% if top_accounts %}
-    <table>
-        <thead>
-            <tr>
-                <th>Account Name</th>
-                <th>Sessions</th>
-                <th>Total Time (min)</th>
-                <th>Avg Time (min)</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for account in top_accounts %}
-            <tr>
-                <td>{{ account['account_name'] }}</td>
-                <td>{{ account['count'] }}</td>
-                <td>{{ account['total_duration'] or 0 }}</td>
-                <td>{{ "%.1f"|format((account['total_duration'] or 0) / account['count']) }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-wrapper">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Account Name</th>
+                    <th>Sessions</th>
+                    <th>Total Time</th>
+                    <th>Avg Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in top_accounts %}
+                <tr>
+                    <td>
+                        <div class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</div>
+                    </td>
+                    <td><strong>{{ account['account_name'] }}</strong></td>
+                    <td><span class="badge-count">{{ account['count'] }}</span></td>
+                    <td><span class="duration-badge">{{ account['total_duration'] or 0 }} min</span></td>
+                    <td>{{ "%.1f"|format((account['total_duration'] or 0) / account['count']) }} min</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
-    <p>No data available yet.</p>
+    <div class="empty-state-sm">
+        <p>📊 No account data available yet</p>
+    </div>
     {% endif %}
 </div>
 
+<!-- Daily Breakdown Section -->
 <div class="analytics-section">
-    <h2>Daily Breakdown (Last 7 Days)</h2>
+    <div class="section-header">
+        <h2>📈 Daily Breakdown</h2>
+        <span class="badge-info">Last 7 days</span>
+    </div>
     {% if daily_stats %}
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Sessions</th>
-                <th>Total Time (min)</th>
-                <th>Avg Time (min)</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for day in daily_stats %}
-            <tr>
-                <td>{{ day['date'] }}</td>
-                <td>{{ day['count'] }}</td>
-                <td>{{ day['total_duration'] or 0 }}</td>
-                <td>{{ "%.1f"|format((day['total_duration'] or 0) / day['count']) }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-wrapper">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Sessions</th>
+                    <th>Total Time</th>
+                    <th>Avg Time</th>
+                    <th>Activity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for day in daily_stats %}
+                <tr>
+                    <td><strong>{{ day['date'] }}</strong></td>
+                    <td><span class="badge-count">{{ day['count'] }}</span></td>
+                    <td><span class="duration-badge">{{ day['total_duration'] or 0 }} min</span></td>
+                    <td>{{ "%.1f"|format((day['total_duration'] or 0) / day['count']) }} min</td>
+                    <td>
+                        <div class="activity-bar">
+                            <div class="activity-fill" style="width: {{ (day['count'] * 20) if day['count'] <= 5 else 100 }}%"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
-    <p>No data available yet.</p>
+    <div class="empty-state-sm">
+        <p>📊 No daily data available yet</p>
+    </div>
     {% endif %}
 </div>
 
-<div class="insights-section">
-    <h2>Insights</h2>
-    <ul>
+<!-- Insights Section -->
+<div class="insights-container">
+    <div class="insights-header">
+        <h2>💡 Key Insights</h2>
+        <span class="insights-subtitle">Based on your session data</span>
+    </div>
+    <div class="insights-grid">
         {% if avg_duration['avg_duration'] %}
-        <li>Your average session duration is {{ "%.1f"|format(avg_duration['avg_duration']) }} minutes</li>
+        <div class="insight-card">
+            <div class="insight-icon">⏱️</div>
+            <div class="insight-content">
+                <p class="insight-label">Average Session</p>
+                <p class="insight-value">{{ "%.1f"|format(avg_duration['avg_duration']) }} minutes</p>
+            </div>
+        </div>
         {% endif %}
+
         {% if today_sessions['count'] %}
-        <li>You've completed {{ today_sessions['count'] }} session(s) today</li>
+        <div class="insight-card">
+            <div class="insight-icon">✅</div>
+            <div class="insight-content">
+                <p class="insight-label">Today's Activity</p>
+                <p class="insight-value">{{ today_sessions['count'] }} session{{ 's' if today_sessions['count'] != 1 }}</p>
+            </div>
+        </div>
         {% endif %}
+
         {% if week_sessions['count'] %}
-        <li>Weekly average: {{ "%.1f"|format(week_sessions['count'] / 7.0) }} sessions per day</li>
+        <div class="insight-card">
+            <div class="insight-icon">📊</div>
+            <div class="insight-content">
+                <p class="insight-label">Weekly Average</p>
+                <p class="insight-value">{{ "%.1f"|format(week_sessions['count'] / 7.0) }} sessions/day</p>
+            </div>
+        </div>
         {% endif %}
+
         {% if top_accounts and top_accounts|length > 0 %}
-        <li>Most worked account: {{ top_accounts[0]['account_name'] }} ({{ top_accounts[0]['total_duration'] or 0 }} min total)</li>
+        <div class="insight-card">
+            <div class="insight-icon">🏆</div>
+            <div class="insight-content">
+                <p class="insight-label">Top Account</p>
+                <p class="insight-value">{{ top_accounts[0]['account_name'][:20] }}{{ '...' if top_accounts[0]['account_name']|length > 20 }}</p>
+                <p class="insight-subtext">{{ top_accounts[0]['total_duration'] or 0 }} min total</p>
+            </div>
+        </div>
         {% endif %}
-    </ul>
+    </div>
 </div>
+
+<style>
+/* Page Header */
+.page-header-analytics {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.header-content h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+/* Analytics Grid */
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.analytics-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(100, 116, 139, 0.1);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition-fast);
+}
+
+.analytics-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-primary);
+}
+
+.analytics-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.card-today::before { background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%); }
+.card-week::before { background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%); }
+.card-month::before { background: linear-gradient(90deg, #ec4899 0%, #db2777 100%); }
+.card-average::before { background: linear-gradient(90deg, #10b981 0%, #059669 100%); }
+
+.card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.analytics-card h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+
+.stat-number {
+    font-size: 3rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+}
+
+.stat-detail {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* Analytics Sections */
+.analytics-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(100, 116, 139, 0.1);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.badge-info {
+    background: var(--gradient-card);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+}
+
+/* Modern Table */
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modern-table thead {
+    background: var(--gradient-card);
+}
+
+.modern-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.modern-table td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.1);
+    color: var(--text-secondary);
+}
+
+.modern-table tbody tr:hover {
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.rank-badge.rank-1 {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+    color: #855d00;
+}
+
+.rank-badge.rank-2 {
+    background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+    color: #606060;
+}
+
+.rank-badge.rank-3 {
+    background: linear-gradient(135deg, #cd7f32 0%, #e8a87c 100%);
+    color: #5c3a1a;
+}
+
+.rank-badge:not(.rank-1):not(.rank-2):not(.rank-3) {
+    background: var(--gradient-card);
+    color: var(--accent-primary);
+}
+
+.badge-count {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.duration-badge {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.activity-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(100, 116, 139, 0.1);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.activity-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: 9999px;
+    transition: width 0.5s ease;
+}
+
+.empty-state-sm {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-muted);
+}
+
+/* Insights Container */
+.insights-container {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    border: 1px solid rgba(99, 102, 241, 0.1);
+}
+
+.insights-header {
+    margin-bottom: 2rem;
+}
+
+.insights-header h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.insights-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.insight-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    box-shadow: var(--shadow-card);
+    transition: var(--transition-fast);
+}
+
+.insight-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-xl);
+}
+
+.insight-icon {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+}
+
+.insight-content {
+    flex: 1;
+}
+
+.insight-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.insight-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.insight-subtext {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header-analytics {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .insights-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modern-table {
+        font-size: 0.9rem;
+    }
+
+    .modern-table th,
+    .modern-table td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+</style>
+
 {% endblock %}

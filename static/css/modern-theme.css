@@ -88,6 +88,21 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Global fix for all inputs to ensure text is always visible */
+input,
+select,
+textarea {
+    color: var(--text-primary) !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+}
+
+/* Placeholder text styling */
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
 /* ── Navigation Bar ── */
 nav {
     background: var(--bg-secondary);
@@ -393,6 +408,17 @@ nav {
     font-size: 0.95rem;
     transition: var(--transition-fast);
     font-family: inherit;
+}
+
+/* Fix for browser autofill - ensure text is always visible */
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus,
+.form-group input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-secondary) inset !important;
+    box-shadow: 0 0 0 1000px var(--bg-secondary) inset !important;
+    transition: background-color 5000s ease-in-out 0s;
 }
 
 .form-group input:focus,
