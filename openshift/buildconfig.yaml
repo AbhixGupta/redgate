@@ -1,0 +1,20 @@
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: session-tracker
+  labels:
+    build: session-tracker
+spec:
+  failedBuildsHistoryLimit: 2
+  successfulBuildsHistoryLimit: 3
+  output:
+    to:
+      kind: ImageStreamTag
+      name: session-tracker:latest
+  source:
+    binary: {}
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy: {}
+  runPolicy: Serial

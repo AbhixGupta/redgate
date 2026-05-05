@@ -1,0 +1,9 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: session-tracker
+  labels:
+    app: session-tracker
+spec:
+  lookupPolicy:
+    local: false
