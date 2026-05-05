@@ -1,12 +1,4 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { JWTPayload } from '../utils/jwt.util.js';
-
-// Extend FastifyRequest to include user
-declare module 'fastify' {
-  interface FastifyRequest {
-    user?: JWTPayload;
-  }
-}
 
 /**
  * Authenticate request using JWT token
@@ -41,9 +33,7 @@ export async function requireManager(
     // First authenticate
     await request.jwtVerify();
 
-    const user = request.user as JWTPayload;
-
-    if (user.role !== 'manager') {
+    if (request.user?.role !== 'manager') {
       reply.code(403).send({
         error: 'Forbidden',
         message: 'This endpoint requires manager role',

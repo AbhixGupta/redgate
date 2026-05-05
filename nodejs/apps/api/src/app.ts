@@ -88,7 +88,7 @@ export async function buildApp() {
   });
 
   // Error handler
-  app.setErrorHandler((error, request, reply) => {
+  app.setErrorHandler((error, _request, reply) => {
     app.log.error(error);
 
     reply.code(error.statusCode || 500).send({

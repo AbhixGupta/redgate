@@ -1,7 +1,7 @@
 import { db } from '../db/index.js';
 import { sessions, users } from '../db/schema.js';
-import { eq, and, desc, gte, lte, sql } from 'drizzle-orm';
-import { calculateDuration, nowIST, formatIST } from '../utils/timezone.util.js';
+import { eq, and, desc, gte, lte } from 'drizzle-orm';
+import { calculateDuration, formatIST } from '../utils/timezone.util.js';
 
 interface CreateSessionInput {
   userId: number;

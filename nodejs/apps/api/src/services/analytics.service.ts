@@ -1,6 +1,6 @@
 import { db } from '../db/index.js';
 import { sessions, users } from '../db/schema.js';
-import { eq, and, gte, lte, sql, desc } from 'drizzle-orm';
+import { eq, and, gte, sql, desc } from 'drizzle-orm';
 import { formatIST } from '../utils/timezone.util.js';
 
 export class AnalyticsService {

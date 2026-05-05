@@ -31,7 +31,7 @@ export async function analyticsRoutes(fastify: FastifyInstance) {
    */
   fastify.get('/team', {
     preHandler: [fastify.requireManager],
-    handler: async (request, reply) => {
+    handler: async (_request, reply) => {
       try {
         const analytics = await analyticsService.getTeamAnalytics();
 
