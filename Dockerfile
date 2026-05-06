@@ -1,35 +1,28 @@
-# Use Python 3.11 slim image
-FROM python:3.11-slim
+FROM node:20-alpine AS base
+RUN npm install -g pnpm
 
-# Set working directory
+FROM base AS deps
 WORKDIR /app
+COPY nodejs/package.json nodejs/pnpm-workspace.yaml nodejs/pnpm-lock.yaml ./
+COPY nodejs/apps/api/package.json ./apps/api/
+COPY nodejs/apps/web/package.json ./apps/web/
+COPY nodejs/packages ./packages/
+RUN pnpm install --frozen-lockfile
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY nodejs ./
+RUN pnpm --filter @redgate/api build
 
-# Copy requirements first for better caching
-COPY requirements.txt .
-
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy application code
-COPY . .
-
-# Create directory for database (if using SQLite)
-RUN mkdir -p /app/data
-
-# Make admin scripts executable
-RUN chmod +x admin_promote_manager.py make_manager.py || true
-
-# Set environment variables
-ENV FLASK_APP=app.py
-ENV PYTHONUNBUFFERED=1
-
-# Expose port
-EXPOSE 5000
-
-# Run the application
-CMD ["python", "app.py"]
+FROM node:20-alpine
+WORKDIR /app
+RUN npm install -g pnpm
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/api/package.json ./apps/api/
+COPY --from=builder /app/apps/api/drizzle.config.ts ./apps/api/
+ENV NODE_ENV=production
+WORKDIR /app/apps/api
+EXPOSE 3001
+CMD ["node", "dist/index.js"]

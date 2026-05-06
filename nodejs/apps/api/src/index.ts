@@ -1,4 +1,8 @@
-import 'dotenv/config';
+// Load .env file in development only
+if (process.env.NODE_ENV !== 'production') {
+  await import('dotenv/config');
+}
+
 import { buildApp } from './app.js';
 
 const PORT = parseInt(process.env.API_PORT || '3001', 10);
