@@ -7,20 +7,16 @@ COPY nodejs/package.json nodejs/pnpm-workspace.yaml nodejs/pnpm-lock.yaml ./
 COPY nodejs/apps/api/package.json ./apps/api/
 COPY nodejs/apps/web/package.json ./apps/web/
 COPY nodejs/packages ./packages/
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --frozen-lockfile
 COPY nodejs ./
 RUN pnpm --filter @redgate/api build
+# Deploy production-ready standalone app
+RUN pnpm --filter @redgate/api --prod deploy /prod/api
 
 FROM node:20-alpine
 WORKDIR /app
-# Copy the entire workspace structure with node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/apps/api/dist ./apps/api/dist
-COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
-COPY --from=builder /app/apps/api/drizzle.config.ts ./apps/api/drizzle.config.ts
+# Copy the deployed production app
+COPY --from=builder /prod/api ./
 ENV NODE_ENV=production
-WORKDIR /app/apps/api
 EXPOSE 3001
 CMD ["node", "dist/index.js"]
