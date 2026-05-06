@@ -1,0 +1,29 @@
+FROM node:20-alpine AS base
+RUN npm install -g pnpm
+
+FROM base AS deps
+WORKDIR /app
+COPY nodejs/package.json nodejs/pnpm-workspace.yaml nodejs/pnpm-lock.yaml ./
+COPY nodejs/apps/api/package.json ./apps/api/
+COPY nodejs/apps/web/package.json ./apps/web/
+COPY nodejs/packages ./packages/
+RUN pnpm install --frozen-lockfile
+
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY nodejs ./
+ENV NEXT_PUBLIC_API_URL=http://redgate-api:3001
+RUN pnpm --filter @redgate/web build
+
+FROM node:20-alpine
+WORKDIR /app
+RUN npm install -g pnpm
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=builder /app/apps/web/.next ./apps/web/.next
+COPY --from=builder /app/apps/web/package.json ./apps/web/
+COPY --from=builder /app/apps/web/public ./apps/web/public
+ENV NODE_ENV=production
+WORKDIR /app/apps/web
+EXPOSE 3000
+CMD ["pnpm", "start"]
