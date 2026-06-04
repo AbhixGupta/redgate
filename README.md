@@ -148,8 +148,8 @@ The application uses SQLite database (`sessions.db`) which is created automatica
 
 ## License
 
-Internal Red Hat project
+MIT License - Open Source Project
 
 ## Support
 
-For issues and questions, please contact the development team.
+For issues and questions, please open an issue on GitHub.
